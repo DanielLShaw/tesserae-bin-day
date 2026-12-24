@@ -1,7 +1,9 @@
 """The data a bin_day cell receives from fetch()::
 
     {"days": [{date, days_until, streams: [{id, label, icon, body_colour,
-                                            lid_colour, icon_colour}]}],
+                                            lid_colour, icon_colour,
+                                            chip_icon_colour, mono_fill,
+                                            eink: {the four colours}}]}],
      "next_days_until": int or None, "next_date": ISO date or "",
      "next_bins": "Refuse, Green" or "",
      "next_change_at": ISO 8601}

@@ -374,3 +374,24 @@ def test_on_a_desktop_the_bins_are_a_table_that_fits_the_window(tab, core):
         assert box["y"] < name["y"] + name["height"] and name["y"] < box["y"] + box["height"]
     card = tab.locator('section[data-show-for="schedule"]').bounding_box()
     assert card["x"] + card["width"] <= width
+
+
+TEXT_ROOM = """el => {
+  const style = getComputedStyle(el), pen = document.createElement("canvas").getContext("2d");
+  pen.font = style.font;
+  const room = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  return room - pen.measureText(el.selectedOptions[0].text).width;
+}"""
+
+
+@pytest.mark.parametrize("design", ["paper", "classic"])
+def test_a_desktop_tables_dropdowns_show_their_whole_choice(app, tab, core, design):
+    app.config["SETTINGS_STORE"].patch_section("app", {"ui_design": design})
+    names = ["Blue recycling bin", "Green lidded garden waste"]
+    core.save(schedule=[{"label": n, "first_date": "2026-09-01", "every_weeks": 2} for n in names])
+    tab.set_viewport_size({"width": 1280, "height": 800})
+    open_admin(tab)
+    dropdowns = bin_rows(tab).locator("select")
+    assert dropdowns.count() == 6
+    for dropdown in dropdowns.all():
+        assert dropdown.evaluate(TEXT_ROOM) >= 0, dropdown.input_value()

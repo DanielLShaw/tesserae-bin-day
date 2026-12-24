@@ -125,7 +125,8 @@ Black, Dark grey, Grey, Light grey, Blue, Light blue, Green, Brown, Purple,
 Pink, Maroon, Burgundy, Red, Yellow, Orange and White, or Custom with any hex
 code (Bolton's beige bins, for example).
 
-With Colours set to Colour for e-ink, black, white, blue, green, red, yellow
+With Colours set to Colour for e-ink (or on Auto, with one of Tesserae's flat ink
+themes), black, white, blue, green, red, yellow
 and orange use the panel's own inks exactly. Other colours, dark grey and
 pink among them, are dithered from those inks, so they print speckled.
 

@@ -17,7 +17,7 @@ Tesserae app, so clone the pinned Tesserae release into `.tesserae/`
 (gitignored), then install everything:
 
 ```sh
-git clone --depth 1 --branch v0.436.1 https://github.com/dmellok/tesserae .tesserae
+git clone --depth 1 --branch v0.579.0 https://github.com/dmellok/tesserae .tesserae
 uv sync
 ```
 
@@ -96,7 +96,7 @@ node --check bin_day/client.js bin_day_core/static/admin.js
 | `test_config.py` | Parsing and validating the admin form: source, calendar, bins, each calendar's title mappings, custom icons and colours, hidden rows |
 | `test_payload.py` | The data a cell receives from `fetch()`, with the next collection in brief for canvas bindings |
 | `test_calendar.py` | Home Assistant events to dates (all-day and timed, across clock changes), the query range, cache freshness |
-| `test_ha_source.py` | The calendar source end to end against a fake Home Assistant: the calendar chosen in Core, query, renamed calendar, not connected, an answer that isn't a list, the 1-hour cache and 24-hour fallback, and the calls getting through Tesserae's network checks with the declared `requires` (and failing without `network:*`) |
+| `test_ha_source.py` | The calendar source end to end against a fake Home Assistant: the calendar chosen in Core, query, renamed calendar, not connected, an answer that isn't a list, the 1-hour cache and 24-hour fallback, and the calls getting through Tesserae's network checks with the declared `requires` (and failing without `plugin:ha_core`) |
 | `test_plugins_load.py`, `test_manifests.py` | Both plugins load in Tesserae, validate against its schema, declare their `requires`, offer the title, cutoff, colour, small-cell and bin-name options in order, and a daily refresh |
 | `test_widget.py` | `fetch()` end to end, including every error tile, and the `data_schema` matching its fields, with a sample in its shape |
 | `test_admin.py`, `test_core_server.py` | The admin page (source, bins, a calendar's bin names and its own saved settings, the rows endpoint, saving and its errors, links under Home Assistant's ingress prefix), config storage and its older shape, timezone and plugin reload |
@@ -141,10 +141,11 @@ tag (`nl.json`, `pt-BR.json`):
    own menus ("Settings, Widgets, Home Assistant Core") as Tesserae shows them.
    Keep `automatic_gives` short ("(auto)"), or the dropdowns cut it off.
 
-Newer versions of Tesserae than the pinned one can also translate the
-widget's options in the dashboard editor. For those, add keys such
-as `cell_options.show_title.label` and `cell_options.show_title.help` to the
-widget's file.
+Tesserae can also translate the widget's options in the dashboard editor
+(their labels and help, not the choices in a dropdown). To include them, add
+keys such as `cell_options.show_title.label` and `cell_options.show_title.help`
+to the widget's file. They are optional, and `en.json` doesn't list them: the
+English is in `bin_day/plugin.json`.
 
 The widget uses each device's language. Bin Day Core's page and errors use the
 one in Tesserae's Settings, Server. Anything missing falls back to English.

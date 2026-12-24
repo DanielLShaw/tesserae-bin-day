@@ -214,6 +214,8 @@ class TestPage:
             assert core.collections("10:00") == {"error": "⟦needs_ha_core⟧"}
 
 
-def test_the_page_is_english_if_the_host_helper_is_missing(client, speak, monkeypatch):
+def test_words_are_english_if_the_host_helper_is_missing(app, core, speak, monkeypatch):
+    # Asked of the core directly: Tesserae's own pages need the helper too.
     monkeypatch.setitem(sys.modules, "app.locale_resolve", None)
-    assert "Your bins" in client.get(INDEX).get_data(as_text=True)
+    with app.app_context():
+        assert core._translator()("schedule_heading") == "Your bins"

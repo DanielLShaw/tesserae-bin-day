@@ -1,10 +1,12 @@
 {
   "tesserae_compat": "1.x",
+  "tesserae_min": "0.513.0",
   "name": "Bin Day",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "kind": "widget",
   "description": "Which bins are collected in the next 7 days and how many days until each collection, from a Home Assistant calendar (such as Waste Collection Schedule's) or a schedule you enter. Set your bins up in Bin Day Core.",
   "icon": "ph-trash",
+  "category": "plans",
   "supports": {
     "sizes": [
       "xs",
@@ -182,7 +184,7 @@
           "label": "Black & white"
         }
       ],
-      "help": "Colour suits screens. Colour for e-ink uses the exact inks of colour e-ink panels such as the reTerminal E1002, so bins print as solid ink. Black & white draws each bin solid, outlined or patterned, for mono panels. Auto uses Colour, or Black & white on black and white themes such as Paper and Newsprint."
+      "help": "Colour suits screens. Colour for e-ink uses the exact inks of colour e-ink panels such as the reTerminal E1002, so bins print as solid ink. Black & white draws each bin solid, outlined or patterned, for mono panels. Auto uses Colour, Black & white on black and white themes such as Paper and Newsprint, or Colour for e-ink on flat ink themes such as Poster."
     },
     {
       "name": "small_cells",
@@ -292,7 +294,13 @@
               "lid_colour": "#6b2c91",
               "icon_colour": "#ffffff",
               "chip_icon_colour": "#ffffff",
-              "mono_fill": "solid"
+              "mono_fill": "solid",
+              "eink": {
+                "body_colour": "#6b2c91",
+                "lid_colour": "#6b2c91",
+                "icon_colour": "#ffffff",
+                "chip_icon_colour": "#ffffff"
+              }
             },
             {
               "id": "garden",
@@ -302,7 +310,13 @@
               "lid_colour": "#13803a",
               "icon_colour": "#ffffff",
               "chip_icon_colour": "#ffffff",
-              "mono_fill": "hatched"
+              "mono_fill": "hatched",
+              "eink": {
+                "body_colour": "#00ff00",
+                "lid_colour": "#00ff00",
+                "icon_colour": "#ffffff",
+                "chip_icon_colour": "#ffffff"
+              }
             }
           ]
         },
@@ -318,7 +332,13 @@
               "lid_colour": "#1f4fd1",
               "icon_colour": "#ffffff",
               "chip_icon_colour": "#ffffff",
-              "mono_fill": "white"
+              "mono_fill": "white",
+              "eink": {
+                "body_colour": "#0000ff",
+                "lid_colour": "#0000ff",
+                "icon_colour": "#ffffff",
+                "chip_icon_colour": "#ffffff"
+              }
             }
           ]
         }

@@ -88,6 +88,30 @@ def test_auto_colours_follow_a_theme_set_on_the_cell_after_drawing(tab, bins):
     expect(widget).not_to_have_class(MONO)
 
 
+FLAT_INK_THEMES = [
+    f"ink-{name}"
+    for name in ("poster", "taxi", "signal", "noir", "primary", "delft", "canary", "gallery")
+]
+
+
+def chip_fills(tab):
+    return tab.locator(".chip").evaluate_all(
+        "chips => chips.map(chip => getComputedStyle(chip).backgroundColor)"
+    )
+
+
+def test_auto_colours_are_exact_inks_on_flat_ink_themes_only(tab, bins):
+    bins([bin_("Green", "2026-10-07"), bin_("Blue bin", "2026-10-07")])
+    inks = ["rgb(0, 255, 0)", "rgb(0, 0, 255)"]
+    for theme in FLAT_INK_THEMES:
+        show(tab, 380, 240, theme=theme)
+        assert chip_fills(tab) == inks, theme
+    show(tab, 380, 240, theme="light")
+    assert not set(chip_fills(tab)) & set(inks)
+    show(tab, 380, 240, theme="ink-primary", colours="colour")
+    assert not set(chip_fills(tab)) & set(inks)
+
+
 def test_a_chosen_colour_set_ignores_the_cells_theme(tab, bins):
     bins(LIVERPOOL)
     show(tab, 380, 240, colours="colour")

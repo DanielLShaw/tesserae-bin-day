@@ -132,7 +132,8 @@ tag (`nl.json`, `pt-BR.json`):
 1. Copy `bin_day/strings/en.json` to `bin_day/strings/<tag>.json` (the words
    on the widget), and add the tag to `locales` in `bin_day/plugin.json`.
 2. Copy `bin_day_core/strings/en.json` to `bin_day_core/strings/<tag>.json`
-   (Bin Day Core's page and the errors a cell shows). Nothing else to declare:
+   (Bin Day Core's page and the errors a cell shows, except the one saying
+   Bin Day Core itself is missing, which stays in English). Nothing else to declare:
    Tesserae accepts `locales` only from widgets, so Bin Day Core reads its own
    files.
 3. Translate the text on the right of each line. Keep the keys and anything in
@@ -140,7 +141,8 @@ tag (`nl.json`, `pt-BR.json`):
    own menus ("Settings, Widgets, Home Assistant Core") as Tesserae shows them.
    Keep `automatic_gives` short ("(auto)"), or the dropdowns cut it off.
 
-To translate the widget's options in the dashboard editor too, add keys such
+Newer versions of Tesserae than the pinned one can also translate the
+widget's options in the dashboard editor. For those, add keys such
 as `cell_options.show_title.label` and `cell_options.show_title.help` to the
 widget's file.
 

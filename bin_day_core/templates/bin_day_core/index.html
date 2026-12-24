@@ -9,14 +9,15 @@
 
 {% from "bin_day_core/_rows.html" import bin_row, mapping_row, calendar_rows with context %}
 
+{# Tesserae marks the whole page as English, so the translated parts say otherwise. #}
 {% block main %}
-<div class="page-head">
+<div class="page-head" lang="{{ t.lang }}">
   <h1><i class="ph-bold ph-trash" aria-hidden="true"></i> Bin Day Core</h1>
   <p class="page-blurb">{{ t('page_blurb') }}</p>
 </div>
 
 {% if errors %}
-<section class="card bd-errors" role="alert">
+<section class="card bd-errors" role="alert" lang="{{ t.lang }}">
   {{ card_head(t('not_saved'), icon_name='warning-circle', level=2) }}
   <ul>
     {% for error in errors %}<li>{{ error }}</li>{% endfor %}
@@ -24,7 +25,7 @@
 </section>
 {% endif %}
 
-<form method="post" action="{{ url_for('bin_day_core_admin.save') }}" class="form bd-form" data-bd-form>
+<form method="post" action="{{ url_for('bin_day_core_admin.save') }}" class="form bd-form" lang="{{ t.lang }}" data-bd-form>
   <section class="card">
     {{ card_head(t('source'), icon_name='plugs-connected', level=2) }}
     <div class="bd-sources" role="radiogroup" aria-label="{{ t('source') }}">

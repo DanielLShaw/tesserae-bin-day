@@ -68,6 +68,12 @@ class TestTranslator:
         t = translator({"en": {"bin": "Bin {number} {typo} {"}}, "en")
         assert t("bin", number=2) == "Bin 2 {typo} {"
 
+    @pytest.mark.parametrize(
+        ("locale", "lang"), [("pt-BR", "pt-BR"), ("pt-AO", "pt"), ("fi", "en")]
+    )
+    def test_names_the_language_it_found(self, locale, lang):
+        assert translator(self.STRINGS, locale).lang == lang
+
     def test_an_unknown_key_reads_as_itself(self):
         assert translator(self.STRINGS, "en")("nope") == "nope"
 
@@ -120,10 +126,20 @@ class TestPage:
     # Names, examples of what to type, and bins' own names: the same everywhere.
     SAME = {"Bin Day Core", "Waste Collection Schedule", "armchair", "#7a3e9d", "1"}
 
-    def left_in_english(self, html, *names):
-        texts = [re.sub(r"⟦.*⟧", "", text, flags=re.S) for text in Words(html).found]
+    @staticmethod
+    def without_strings(text):
+        """``text`` less its ⟦strings⟧, innermost first as one can hold another."""
+        found = 1
+        while found:
+            text, found = re.subn(r"⟦[^⟦⟧]*⟧", "", text)
         # A link splits its sentence's ⟦ and ⟧ into separate texts.
-        texts = [re.sub(r"⟦[a-z_]+|⟧", "", text).strip() for text in texts]
+        return re.sub(r"⟦[a-z_]+|⟧", "", text).strip()
+
+    def test_words_between_two_strings_count_as_left_in_english(self):
+        assert self.without_strings("⟦a⟦b⟧⟧ left ⟦c⟧") == "left"
+
+    def left_in_english(self, html, *names):
+        texts = [self.without_strings(text) for text in Words(html).found]
         return {text for text in texts if text} - self.SAME - set(names)
 
     def test_every_word_on_the_page_is_translated(self, client):
@@ -160,6 +176,32 @@ class TestPage:
         assert data["status"] == "⟦no_collections⟧"
         missing = client.get(f"{INDEX}rows?calendar=calendar.gone").get_json()
         assert missing["status"].startswith("⟦calendar_not_readcalendar.gone")
+
+    def test_a_calendars_bins_are_translated_on_the_page(self, app, core, client, ha_connected):
+        today = core._now().date().isoformat()
+        event = {"summary": "Refuse", "start": {"date": today}, "end": {"date": today}}
+        ha_connected.add_calendar("calendar.bins", "Bins", [event])
+        saved = {"match": "Garden", "label": "", "icon": "", "body_colour": "", "lid_colour": ""}
+        with app.app_context():
+            core.save_config(
+                {
+                    **core.DEFAULT_CONFIG,
+                    "source": "calendar",
+                    "calendar": "calendar.bins",
+                    "mappings": {"calendar.bins": [{**saved, "hide": False}]},
+                }
+            )
+        html = client.get(INDEX).get_data(as_text=True)
+        assert 'value="Garden"' in html
+        assert self.left_in_english(html, "Refuse", "Bins (calendar.bins)") == set()
+
+    def test_home_assistant_being_unreachable_is_translated(self, client, ha_connected):
+        ha_connected.stop()
+        assert "⟦ha_unreachable⟧" in client.get(INDEX).get_data(as_text=True)
+
+    def test_the_translated_parts_name_their_language(self, client):
+        html = client.get(INDEX).get_data(as_text=True)
+        assert re.search(r'<form[^>]*class="form bd-form" lang="xx"', html)
 
     def test_a_cells_errors_are_translated(self, app, core):
         with app.app_context():

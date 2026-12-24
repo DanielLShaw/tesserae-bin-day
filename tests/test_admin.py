@@ -389,7 +389,7 @@ class TestCalendarBins:
     def test_with_no_calendar_chosen_there_are_no_bins_to_show(self, client, stored, liverpool):
         stored(source="calendar")
         html = page(client)
-        assert re.search(r"<div data-calendar-bins hidden>", html)
+        assert re.search(r"<div data-calendar-bins\b[^>]* hidden>", html)
         assert mapping_rows(html) == []
 
     def test_unreachable_ha_says_so_and_keeps_saved_mappings(self, client, stored, liverpool):

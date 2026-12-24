@@ -29,8 +29,10 @@ def load_strings(folder=STRINGS_DIR):
 def translator(strings, locale):
     """``t(key, **values)`` for ``locale``: its own text ("pt-BR"), else its
     base language's ("pt"), else English. ``{name}`` in the text is replaced by
-    ``values["name"]``; anything else in braces is left as it is."""
-    tables = [strings.get(tag) or {} for tag in (locale, locale.split("-")[0], DEFAULT_LOCALE)]
+    ``values["name"]``; anything else in braces is left as it is. ``t.lang`` is
+    the language found, for the page's ``lang``."""
+    tags = [tag for tag in (locale, locale.split("-")[0], DEFAULT_LOCALE) if strings.get(tag)]
+    tables = [strings[tag] for tag in tags]
 
     def t(key, **values):
         text = next((table[key] for table in tables if table.get(key)), key)
@@ -38,6 +40,7 @@ def translator(strings, locale):
             text = text.replace(f"{{{name}}}", str(value))
         return text
 
+    t.lang = tags[0] if tags else DEFAULT_LOCALE
     return t
 
 

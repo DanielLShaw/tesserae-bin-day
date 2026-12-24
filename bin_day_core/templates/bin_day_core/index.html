@@ -12,12 +12,12 @@
 {% block main %}
 <div class="page-head">
   <h1><i class="ph-bold ph-trash" aria-hidden="true"></i> Bin Day Core</h1>
-  <p class="page-blurb">Where every Bin Day widget gets its bin collections from, and how each bin looks.</p>
+  <p class="page-blurb">{{ t('page_blurb') }}</p>
 </div>
 
 {% if errors %}
 <section class="card bd-errors" role="alert">
-  {{ card_head('Nothing saved yet', icon_name='warning-circle', level=2) }}
+  {{ card_head(t('not_saved'), icon_name='warning-circle', level=2) }}
   <ul>
     {% for error in errors %}<li>{{ error }}</li>{% endfor %}
   </ul>
@@ -26,37 +26,37 @@
 
 <form method="post" action="{{ url_for('bin_day_core_admin.save') }}" class="form bd-form" data-bd-form>
   <section class="card">
-    {{ card_head('Source', icon_name='plugs-connected', level=2) }}
-    <div class="bd-sources" role="radiogroup" aria-label="Source">
+    {{ card_head(t('source'), icon_name='plugs-connected', level=2) }}
+    <div class="bd-sources" role="radiogroup" aria-label="{{ t('source') }}">
       <label class="bd-source">
         <input type="radio" name="source" value="calendar"{% if config.source == 'calendar' %} checked{% endif %} data-source-radio>
         <i class="ph ph-house-line" aria-hidden="true"></i>
-        <span><strong>Home Assistant calendar</strong>
-          <small>Waste Collection Schedule's, or any calendar in Home Assistant.</small></span>
+        <span><strong>{{ t('source_calendar') }}</strong>
+          <small>{{ t('source_calendar_help') }}</small></span>
       </label>
       <label class="bd-source">
         <input type="radio" name="source" value="schedule"{% if config.source == 'schedule' %} checked{% endif %} data-source-radio>
         <i class="ph ph-calendar-dots" aria-hidden="true"></i>
-        <span><strong>Manual schedule</strong>
-          <small>Each bin's first collection and how often it repeats.</small></span>
+        <span><strong>{{ t('source_schedule') }}</strong>
+          <small>{{ t('source_schedule_help') }}</small></span>
       </label>
     </div>
   </section>
 
   <section class="card" data-show-for="calendar"{% if config.source != 'calendar' %} hidden{% endif %}>
-    {{ card_head('Your bins calendar', icon_name='house-line', level=2) }}
+    {{ card_head(t('calendar_heading'), icon_name='house-line', level=2) }}
     {% if ha_problem == 'unconfigured' %}
     <p class="field-help bd-note"><i class="ph ph-warning-circle" aria-hidden="true"></i>
-      Connect Home Assistant Core first: add your Home Assistant URL and an access token in
-      <a href="{{ url_for('auth.settings_area', area='plugins') }}#plugin-ha_core">Settings, Widgets, Home Assistant Core</a>.</p>
+      {%- set link %}<a href="{{ url_for('auth.settings_area', area='plugins') }}#plugin-ha_core">{{ t('connect_ha_link') }}</a>{% endset %}
+      {{ t('connect_ha') | replace('{link}', link) }}</p>
     {% elif ha_problem == 'unreachable' %}
     <p class="field-help bd-note"><i class="ph ph-warning-circle" aria-hidden="true"></i>
-      Home Assistant can't be reached right now: check Home Assistant Core's URL and token.</p>
+      {{ t('ha_unreachable') }}</p>
     {% endif %}
     <div class="field bd-calendar">
-      <label for="bd-calendar">Calendar</label>
+      <label for="bd-calendar">{{ t('calendar') }}</label>
       <select id="bd-calendar" name="calendar" data-calendar-select>
-        <option value="">Choose a calendar…</option>
+        <option value="">{{ t('choose_calendar') }}</option>
         {%- set listed = calendar_options | map('first') | list %}
         {%- for option_value, option_label in calendar_options %}
         <option value="{{ option_value }}"{% if option_value == config.calendar %} selected{% endif %}>{{ option_label }}</option>
@@ -65,20 +65,17 @@
         <option value="{{ config.calendar }}" selected>{{ config.calendar }}</option>
         {%- endif %}
       </select>
-      <p class="field-help">No bins calendar yet?
-        <a href="https://github.com/mampfes/hacs_waste_collection_schedule" target="_blank" rel="noreferrer">Waste Collection Schedule</a>
-        adds one to Home Assistant for hundreds of councils and waste companies.</p>
+      {%- set link %}<a href="https://github.com/mampfes/hacs_waste_collection_schedule" target="_blank" rel="noreferrer">Waste Collection Schedule</a>{% endset %}
+      <p class="field-help">{{ t('no_calendar_yet') | replace('{link}', link) }}</p>
     </div>
 
-    <div data-calendar-bins{% if not config.calendar %} hidden{% endif %}>
-      <h3 class="bd-sub">Bins in this calendar</h3>
-      <p class="field-help">A row per bin name in the calendar's next 8 weeks. The colour and icon
-        are automatically detected from the name; change any that are wrong, such as Liverpool's
-        "Green", which needs the Garden icon.</p>
+    <div data-calendar-bins data-reading="{{ t('reading_calendar') }}" data-unreadable="{{ t('calendar_unreadable') }}"{% if not config.calendar %} hidden{% endif %}>
+      <h3 class="bd-sub">{{ t('calendar_bins') }}</h3>
+      <p class="field-help">{{ t('calendar_bins_help') }}</p>
       <p class="field-help bd-note" data-titles-status aria-live="polite">{{ titles_status }}</p>
       <div class="bd-scroll">
         <div class="bd-head bd-mapping" aria-hidden="true">
-          <span>Bin name</span><span>Show as</span><span>Icon</span><span>Bin colour</span><span>Lid colour</span><span></span>
+          <span>{{ t('bin_name') }}</span><span>{{ t('show_as') }}</span><span>{{ t('icon') }}</span><span>{{ t('body_colour') }}</span><span>{{ t('lid_colour') }}</span><span></span>
         </div>
         <div data-calendar-lists>
           {%- for list in mapping_lists %}
@@ -86,28 +83,26 @@
           {%- endfor %}
         </div>
       </div>
-      <button type="button" class="bd-add" data-add-row="mappings"><i class="ph ph-plus" aria-hidden="true"></i><span>Add a name</span></button>
+      <button type="button" class="bd-add" data-add-row="mappings"><i class="ph ph-plus" aria-hidden="true"></i><span>{{ t('add_name') }}</span></button>
     </div>
   </section>
 
   <section class="card" data-show-for="schedule"{% if config.source != 'schedule' %} hidden{% endif %}>
-    {{ card_head('Your bins', icon_name='calendar-dots', level=2) }}
-    <p class="field-help">A row per bin collection. On save, the colour and icon are automatically
-      detected from the name: "Blue recycling bin" gives a blue bin with the recycling icon,
-      and "Green lidded garden waste" a dark grey bin with a green lid and the garden icon.</p>
+    {{ card_head(t('schedule_heading'), icon_name='calendar-dots', level=2) }}
+    <p class="field-help">{{ t('schedule_help') }}</p>
     <div class="bd-scroll">
       <div class="bd-head bd-bin" aria-hidden="true">
-        <span>Bin name</span><span>First collection</span><span>Every (weeks)</span><span>Icon</span><span>Bin colour</span><span>Lid colour</span><span></span>
+        <span>{{ t('bin_name') }}</span><span>{{ t('first_collection') }}</span><span>{{ t('every_weeks') }}</span><span>{{ t('icon') }}</span><span>{{ t('body_colour') }}</span><span>{{ t('lid_colour') }}</span><span></span>
       </div>
       <ul class="bd-list" data-rows="schedule">
         {% for row in schedule_rows %}{{ bin_row('schedule-' ~ loop.index0, row) }}{% endfor %}
       </ul>
     </div>
-    <button type="button" class="bd-add" data-add-row="schedule"><i class="ph ph-plus" aria-hidden="true"></i><span>Add a bin</span></button>
+    <button type="button" class="bd-add" data-add-row="schedule"><i class="ph ph-plus" aria-hidden="true"></i><span>{{ t('add_bin') }}</span></button>
   </section>
 
   <div class="actions">
-    {{ button('Save', icon='floppy-disk') }}
+    {{ button(t('save'), icon='floppy-disk') }}
   </div>
 
   <template data-row-template="schedule">{{ bin_row('schedule-__N__', blank_row) }}</template>

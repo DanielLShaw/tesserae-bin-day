@@ -53,17 +53,19 @@ logic = _load_logic()
 
 DEFAULT_CONFIG = {"source": "schedule", "calendar": "", "schedule": [], "mappings": {}}
 DISCOVERY_DAYS = 56  # how far ahead the admin page looks for a calendar's bin titles
-# Where Tesserae puts things: Home Assistant Core's connection is on the
-# Settings page's Widgets tab; Bin Day Core's page is under the Widgets menu.
-NEEDS_HA_CORE = (
-    "Needs Home Assistant Core: set your Home Assistant URL and access token in "
-    "Settings, Widgets, Home Assistant Core."
-)
-NEEDS_BINS = "Add your bins in Bin Day Core (Widgets menu, Admin pages)."
-NEEDS_CALENDAR = "Choose your bin calendar in Bin Day Core (Widgets menu, Admin pages)."
-# Why a calendar's events couldn't be read, when Home Assistant answered with
-# something else.
-NOT_A_LIST = "it sent something other than a list of events"
+STRINGS = logic.load_strings()
+
+
+def _translator():
+    """``t(key, **values)`` in the language chosen in Tesserae's settings. A
+    cell's fetch isn't told its device's language, so its errors use this too."""
+    try:
+        from app.locale_resolve import resolve_locale
+
+        locale = resolve_locale(current_app.config["SETTINGS_STORE"].get_section("app") or {})
+    except Exception:  # noqa: BLE001 - internal host API; fall back to English
+        locale = "en"
+    return logic.translator(STRINGS, locale)
 
 
 def _data_dir():
@@ -168,12 +170,12 @@ def _calendar_missing(ha, entity_id, err):
     return False
 
 
-def _calendar_payload(entity_id, mappings, cutoff, fresh, eink):
+def _calendar_payload(entity_id, mappings, cutoff, fresh, eink, t):
     """Payload from a Home Assistant calendar. Answers are cached for an hour;
     if HA fails, a cached answer up to a day old is used instead."""
     ha = _ha_core()
     if ha is None:
-        return {"error": NEEDS_HA_CORE}
+        return {"error": t("needs_ha_core")}
     now = _now()
     cached = _read_cache(entity_id)
     state = logic.cache_state(cached.get("fetched_at"), now)
@@ -184,17 +186,14 @@ def _calendar_payload(entity_id, mappings, cutoff, fresh, eink):
             events = _fetch_events(ha, entity_id, now)
         except Exception as err:  # noqa: BLE001 - ha_core raises urllib, OS and runtime errors
             if _calendar_missing(ha, entity_id, err):
-                return {
-                    "error": f"Calendar {entity_id} wasn't found in Home Assistant. If it "
-                    "was renamed, pick it again in Bin Day Core."
-                }
+                return {"error": t("calendar_missing", calendar=entity_id)}
             events, problem = None, ha.coerce_error(err)
         else:
-            problem = NOT_A_LIST  # what None from _fetch_events means
+            problem = t("not_a_list")  # what None from _fetch_events means
         if events is not None:
             _write_json(_cache_path(entity_id), {"fetched_at": now.isoformat(), "events": events})
         elif state == "expired":
-            return {"error": f"Couldn't load {entity_id} from Home Assistant: {problem}"}
+            return {"error": t("calendar_not_loaded", calendar=entity_id, problem=problem)}
         else:
             events = cached["events"]
     return logic.calendar_payload(events, mappings, now, logic.parse_cutoff(cutoff), eink)
@@ -204,59 +203,61 @@ def collections(cutoff, fresh=False, colours=None):
     """The bin_day payload for Bin Day Core's source and a cell's ``cutoff``
     and ``colours`` options, or ``{"error": ...}`` for the cell's error tile.
     ``fresh`` skips the Home Assistant cache. Never raises."""
+    t = _translator()
     eink = colours == "eink"
     config = load_config()
     if config["source"] == "calendar":
         if not config["calendar"]:
-            return {"error": NEEDS_CALENDAR}
+            return {"error": t("needs_calendar")}
         mappings = config["mappings"].get(config["calendar"], [])
-        return _calendar_payload(config["calendar"], mappings, cutoff, fresh, eink)
+        return _calendar_payload(config["calendar"], mappings, cutoff, fresh, eink, t)
     if not config["schedule"]:
-        return {"error": NEEDS_BINS}
+        return {"error": t("needs_bins")}
     try:
         return logic.fixed_rule_payload(
             config["schedule"], _now(), logic.parse_cutoff(cutoff), eink
         )
     except ValueError as err:
-        return {"error": f"Fix your bins in Bin Day Core: {err}"}
+        return {"error": t("fix_bins", problem=err)}
 
 
 # ---- admin page --------------------------------------------------------------
 
-ICON_CHOICES = [("", "Automatic")] + [
-    (icon, material.capitalize()) for material, (icon, _) in logic.resolve.MATERIAL_STYLES.items()
-]
-COLOUR_CHOICES = [("", "Automatic")] + [
-    (name, name.replace("_", " ").capitalize()) for name in logic.palette.SCREEN_PALETTE
-]
-_STYLE_CHOICES = {
-    "icon": dict(ICON_CHOICES),
-    "body_colour": dict(COLOUR_CHOICES),
-    "lid_colour": dict(COLOUR_CHOICES),
+ICON_NAMES = {
+    icon: f"icon_{material}" for material, (icon, _) in logic.resolve.MATERIAL_STYLES.items()
 }
+COLOUR_NAMES = {name: f"colour_{name}" for name in logic.palette.SCREEN_PALETTE}
+# Each style's dropdown: the values it lists, and the string that names each.
+_STYLE_NAMES = {"icon": ICON_NAMES, "body_colour": COLOUR_NAMES, "lid_colour": COLOUR_NAMES}
 
 
-def _automatic(title, row, field):
+def _choices(names, t):
+    """A dropdown's ``(value, name)`` options."""
+    return [("", t("automatic"))] + [(value, t(key)) for value, key in names.items()]
+
+
+def _automatic(title, row, field, t):
     """``(value, name)``: what ``field`` left on Automatic comes out as for a
     bin called ``title``, given the row's other choices, and its name on the
     page: ("blue", "Blue"), ("trash", "Refuse"), ("", "No icon")."""
-    others = {f: row.get(f) for f in _STYLE_CHOICES if f != field}
+    others = {f: row.get(f) for f in _STYLE_NAMES if f != field}
     value = logic.resolve_stream(title, overrides=others)[field] or ""
-    return value, _STYLE_CHOICES[field].get(value, value) if value else "No icon"
+    key = _STYLE_NAMES[field].get(value)
+    return value, t(key) if key else value or t("no_icon")
 
 
-def _row_view(row, title="", **extra):
+def _row_view(row, t, title="", **extra):
     """A saved row for the page: each style as a dropdown choice, or "custom"
     with the typed value alongside, and, for a bin called ``title``, what
     Automatic would give (``<field>_auto``) and its name (``<field>_auto_name``)."""
     view = {**row, **extra}
     title = logic.resolve.clean_text(title)
-    for field, known in _STYLE_CHOICES.items():
+    for field, known in _STYLE_NAMES.items():
         value = row.get(field) or ""
-        custom = value not in known
+        custom = bool(value) and value not in known
         view[f"{field}_choice"] = logic.config.CUSTOM if custom else value
         view[f"{field}_custom"] = value if custom else ""
-        auto = _automatic(title, row, field) if title else ("", "")
+        auto = _automatic(title, row, field, t) if title else ("", "")
         view[f"{field}_auto"], view[f"{field}_auto_name"] = auto
     return view
 
@@ -272,41 +273,42 @@ def _calendar_options():
     return options, (None if options or not entries else "unreachable")
 
 
-def discover_titles(entity_id):
+def discover_titles(entity_id, t):
     """``(titles, error)``: each bin title in the calendar's next weeks."""
     ha = _ha_core()
     if ha is None:
-        return [], NEEDS_HA_CORE
+        return [], t("needs_ha_core")
     try:
         events = _fetch_events(ha, entity_id, _now(), DISCOVERY_DAYS)
     except Exception as err:  # noqa: BLE001 - surfaced on the page, never raised
-        return [], f"Couldn't read {entity_id} from Home Assistant: {ha.coerce_error(err)}"
+        problem = ha.coerce_error(err)
+        return [], t("calendar_not_read", calendar=entity_id, problem=problem)
     if events is None:
-        return [], f"Couldn't read {entity_id} from Home Assistant: {NOT_A_LIST}"
+        return [], t("calendar_not_read", calendar=entity_id, problem=t("not_a_list"))
     return logic.distinct_titles(events), None
 
 
-def _mapping_views(mappings, titles):
+def _mapping_views(mappings, titles, t):
     """A row per title in the calendar, carrying its saved mapping, then the
     saved mappings for other names as editable rows."""
     saved = {m["match"].casefold(): m for m in mappings}
-    blank = dict.fromkeys(("label", *_STYLE_CHOICES), "")
+    blank = dict.fromkeys(("label", *_STYLE_NAMES), "")
     rows = []
     for title in titles:
         row = saved.pop(title.casefold(), None) or {**blank, "hide": False}
-        rows.append(_row_view({**row, "match": title}, title, discovered=True))
-    rows += [_row_view(m, discovered=False) for m in saved.values()]
+        rows.append(_row_view({**row, "match": title}, t, title, discovered=True))
+    rows += [_row_view(m, t, discovered=False) for m in saved.values()]
     return rows
 
 
-def _titles_status(titles, error):
+def _titles_status(titles, error, t):
     """The line shown above a calendar's rows."""
     if error:
         return error
-    return "" if titles else "No bin collections in the next 8 weeks."
+    return "" if titles else t("no_collections")
 
 
-def _mapping_lists(config, ha_problem, posted):
+def _mapping_lists(config, ha_problem, posted, t):
     """``(lists, status)``: the chosen calendar's rows, with its bins read from
     Home Assistant unless ``ha_problem``, and the line above them. After a
     failed save (``posted``), every other calendar's posted rows too, so no
@@ -315,30 +317,32 @@ def _mapping_lists(config, ha_problem, posted):
     if calendar:
         titles = []
         if config["source"] == "calendar" and not ha_problem:
-            titles, error = discover_titles(calendar)
-            status = _titles_status(titles, error)
-        rows = _mapping_views(config["mappings"].get(calendar, []), titles)
+            titles, error = discover_titles(calendar, t)
+            status = _titles_status(titles, error, t)
+        rows = _mapping_views(config["mappings"].get(calendar, []), titles, t)
         lists.append({"calendar": calendar, "rows": rows})
     for other, mappings in config["mappings"].items() if posted else ():
         if other != calendar:
-            lists.append({"calendar": other, "rows": _mapping_views(mappings, [])})
+            lists.append({"calendar": other, "rows": _mapping_views(mappings, [], t)})
     start = 0
     for row_list in lists:
         row_list["start"], start = start, start + len(row_list["rows"])
     return lists, status
 
 
-def _style_choices():
+def _row_context(t):
+    """What _rows.html's macros read."""
     return {
-        "icon_choices": ICON_CHOICES,
-        "colour_choices": COLOUR_CHOICES,
+        "t": t,
+        "icon_choices": _choices(ICON_NAMES, t),
+        "colour_choices": _choices(COLOUR_NAMES, t),
         "max_every_weeks": logic.schedule.MAX_EVERY_WEEKS,
     }
 
 
-def _render_admin(config, errors=(), posted=False):
+def _render_admin(config, t, errors=(), posted=False):
     options, ha_problem = _calendar_options()
-    lists, status = _mapping_lists(config, ha_problem, posted)
+    lists, status = _mapping_lists(config, ha_problem, posted, t)
     return render_template(
         "bin_day_core/index.html",
         config=config,
@@ -346,10 +350,10 @@ def _render_admin(config, errors=(), posted=False):
         calendar_options=options,
         ha_problem=ha_problem,
         titles_status=status,
-        schedule_rows=[_row_view(row, row.get("label")) for row in config["schedule"]],
+        schedule_rows=[_row_view(row, t, row.get("label")) for row in config["schedule"]],
         mapping_lists=lists,
-        blank_row=_row_view(dict.fromkeys(("label", *_STYLE_CHOICES), ""), hide=False),
-        **_style_choices(),
+        blank_row=_row_view(dict.fromkeys(("label", *_STYLE_NAMES), ""), t, hide=False),
+        **_row_context(t),
     )
 
 
@@ -358,17 +362,18 @@ def blueprint():
 
     @bp.get("/")
     def index():
-        return _render_admin(load_config())
+        return _render_admin(load_config(), _translator())
 
     @bp.post("/save")
     def save():
-        config, errors = logic.parse_admin_form(request.form)
+        t = _translator()
+        config, errors = logic.parse_admin_form(request.form, t)
         if errors:
-            return _render_admin(config, errors, posted=True), 400
+            return _render_admin(config, t, errors, posted=True), 400
         # Calendars the page didn't show keep their saved mappings.
         config["mappings"] = {**load_config()["mappings"], **config["mappings"]}
         save_config(config)
-        flash("Saved.", "ok")
+        flash(t("saved"), "ok")
         return redirect(url_for("bin_day_core_admin.index"))
 
     @bp.get("/rows")
@@ -376,14 +381,15 @@ def blueprint():
         """One calendar's rows, for when it is chosen on the page: its bins
         from Home Assistant with that calendar's saved mappings. The page
         renumbers them to follow its other rows."""
+        t = _translator()
         calendar = request.args.get("calendar", "")
-        titles, error = discover_titles(calendar)
+        titles, error = discover_titles(calendar, t)
         row_list = {
             "calendar": calendar,
-            "rows": _mapping_views(load_config()["mappings"].get(calendar, []), titles),
+            "rows": _mapping_views(load_config()["mappings"].get(calendar, []), titles, t),
             "start": 0,
         }
-        html = render_template("bin_day_core/calendar_rows.html", list=row_list, **_style_choices())
-        return jsonify({"html": html.strip(), "status": _titles_status(titles, error)})
+        html = render_template("bin_day_core/calendar_rows.html", list=row_list, **_row_context(t))
+        return jsonify({"html": html.strip(), "status": _titles_status(titles, error, t)})
 
     return bp

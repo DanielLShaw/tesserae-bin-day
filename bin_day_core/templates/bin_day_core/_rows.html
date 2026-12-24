@@ -1,6 +1,6 @@
 {# Row macros shared by the admin page and the rows endpoint (calendar_rows.html).
-   Import them ``with context``: they read icon_choices, colour_choices and
-   max_every_weeks. #}
+   Import them ``with context``: they read t (the page's words),
+   icon_choices, colour_choices and max_every_weeks. #}
 
 {# A cell's name. The column headings name the cells while the rows are a
    table; these name them once the rows stack, on a narrow screen. #}
@@ -11,7 +11,8 @@
 {# One icon or colour control: a dropdown with "Custom…", revealing a field.
    For a known bin, Automatic names what it gives, "Blue (auto)", and carries
    it as data-auto. An icon dropdown shows its icon inside, at the left. #}
-{% macro style_field(prefix, row, field, label, options, kind) -%}
+{% macro style_field(prefix, row, field, options, kind) -%}
+{% set label = t(field) %}
 {% set choice = row[field ~ '_choice'] %}
 {% set custom = row[field ~ '_custom'] %}
 {% set auto = row[field ~ '_auto'] %}
@@ -26,30 +27,30 @@
     <select name="{{ prefix }}-{{ field }}" aria-label="{{ label }}" data-custom-select>
       {%- for option_value, option_label in options %}
       <option value="{{ option_value }}"{% if option_value == choice %} selected{% endif %}{% if not option_value and auto %} data-auto="{{ auto }}"{% endif %}>
-        {{- auto_name ~ ' (auto)' if auto_name and not option_value else option_label -}}
+        {{- t('automatic_gives', name=auto_name) if auto_name and not option_value else option_label -}}
       </option>
       {%- endfor %}
-      <option value="custom"{% if choice == 'custom' %} selected{% endif %}>Custom…</option>
+      <option value="custom"{% if choice == 'custom' %} selected{% endif %}>{{ t('custom') }}</option>
     </select>
   </div>
   <div class="bd-custom"{% if choice != 'custom' %} hidden{% endif %}>
     {%- if kind == 'icon' %}
-    <a href="https://phosphoricons.com" target="_blank" rel="noreferrer" class="bd-browse">Browse icon names</a>
+    <a href="https://phosphoricons.com" target="_blank" rel="noreferrer" class="bd-browse">{{ t('browse_icons') }}</a>
     <input type="text" name="{{ prefix }}-{{ field }}_custom" value="{{ custom }}" placeholder="armchair"
-           aria-label="{{ label }} name" autocomplete="off" spellcheck="false" data-icon-input>
+           aria-label="{{ t('icon_name') }}" autocomplete="off" spellcheck="false" data-icon-input>
     {%- else %}
-    <input type="color" value="{{ custom if custom|length == 7 else '#808080' }}" aria-label="{{ label }} picker" data-colour-picker>
+    <input type="color" value="{{ custom if custom|length == 7 else '#808080' }}" aria-label="{{ t(field ~ '_picker') }}" data-colour-picker>
     <input type="text" name="{{ prefix }}-{{ field }}_custom" value="{{ custom }}" placeholder="#7a3e9d"
-           pattern="#[0-9a-fA-F]{6}" aria-label="{{ label }} hex code" autocomplete="off" spellcheck="false" data-colour-hex>
+           pattern="#[0-9a-fA-F]{6}" aria-label="{{ t(field ~ '_hex') }}" autocomplete="off" spellcheck="false" data-colour-hex>
     {%- endif %}
   </div>
 </div>
 {%- endmacro %}
 
 {% macro style_cells(prefix, row) -%}
-{{ style_field(prefix, row, 'icon', 'Icon', icon_choices, 'icon') }}
-{{ style_field(prefix, row, 'body_colour', 'Bin colour', colour_choices, 'colour') }}
-{{ style_field(prefix, row, 'lid_colour', 'Lid colour', colour_choices, 'colour') }}
+{{ style_field(prefix, row, 'icon', icon_choices, 'icon') }}
+{{ style_field(prefix, row, 'body_colour', colour_choices, 'colour') }}
+{{ style_field(prefix, row, 'lid_colour', colour_choices, 'colour') }}
 {%- endmacro %}
 
 {# The eye toggle and, where a row can go, the remove button. #}
@@ -57,11 +58,11 @@
 <div class="bd-actions">
   <input type="hidden" name="{{ prefix }}-hide" value="{{ 'on' if row.hide else '' }}" data-hide-input>
   <button type="button" class="ghost bd-icon-btn" data-toggle-hide aria-pressed="{{ 'true' if row.hide else 'false' }}"
-          title="Show or hide this collection on the widget" aria-label="Show or hide">
+          title="{{ t('show_or_hide_help') }}" aria-label="{{ t('show_or_hide') }}">
     <i class="ph ph-{{ 'eye-slash' if row.hide else 'eye' }}" aria-hidden="true"></i>
   </button>
   {%- if removable %}
-  <button type="button" class="ghost danger bd-icon-btn" data-remove-row title="Remove" aria-label="Remove">
+  <button type="button" class="ghost danger bd-icon-btn" data-remove-row title="{{ t('remove') }}" aria-label="{{ t('remove') }}">
     <i class="ph ph-x" aria-hidden="true"></i>
   </button>
   {%- else %}
@@ -72,9 +73,9 @@
 
 {% macro bin_row(prefix, row) -%}
 <li class="bd-row bd-bin{% if row.hide %} is-disabled{% endif %}" data-row>
-  <div class="field bd-name"><input type="text" name="{{ prefix }}-label" value="{{ row.label }}" placeholder="Refuse" aria-label="Bin name"></div>
-  <div class="field">{{ cell_label('First collection') }}<input type="date" name="{{ prefix }}-first_date" value="{{ row.first_date }}" aria-label="First collection"></div>
-  <div class="field">{{ cell_label('Every (weeks)') }}<input type="number" name="{{ prefix }}-every_weeks" value="{{ row.every_weeks }}" min="1" max="{{ max_every_weeks }}" step="1" placeholder="1" aria-label="Every (weeks)"></div>
+  <div class="field bd-name"><input type="text" name="{{ prefix }}-label" value="{{ row.label }}" placeholder="{{ t('bin_name_example') }}" aria-label="{{ t('bin_name') }}"></div>
+  <div class="field">{{ cell_label(t('first_collection')) }}<input type="date" name="{{ prefix }}-first_date" value="{{ row.first_date }}" aria-label="{{ t('first_collection') }}"></div>
+  <div class="field">{{ cell_label(t('every_weeks')) }}<input type="number" name="{{ prefix }}-every_weeks" value="{{ row.every_weeks }}" min="1" max="{{ max_every_weeks }}" step="1" placeholder="1" aria-label="{{ t('every_weeks') }}"></div>
   {{ style_cells(prefix, row) }}
   {{ row_actions(prefix, row) }}
 </li>
@@ -90,9 +91,9 @@
     <span data-title-text>{{ row.match }}</span>
   </div>
   {%- else %}
-  <div class="field bd-name"><input type="text" name="{{ prefix }}-match" value="{{ row.match }}" placeholder="Name contains…" aria-label="Name contains"></div>
+  <div class="field bd-name"><input type="text" name="{{ prefix }}-match" value="{{ row.match }}" placeholder="{{ t('name_contains_hint') }}" aria-label="{{ t('name_contains') }}"></div>
   {%- endif %}
-  <div class="field">{{ cell_label('Show as') }}<input type="text" name="{{ prefix }}-label" value="{{ row.label }}" placeholder="(as is)" aria-label="Show as"></div>
+  <div class="field">{{ cell_label(t('show_as')) }}<input type="text" name="{{ prefix }}-label" value="{{ row.label }}" placeholder="{{ t('show_as_unchanged') }}" aria-label="{{ t('show_as') }}"></div>
   {{ style_cells(prefix, row) }}
   {{ row_actions(prefix, row, removable=not row.discovered) }}
 </li>

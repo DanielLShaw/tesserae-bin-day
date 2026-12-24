@@ -19,6 +19,7 @@ from .palette import colour_hex, display_stream, icon_ink, mono_fill
 from .payload import build_payload, fixed_rule_payload
 from .resolve import is_hidden, resolve_stream
 from .schedule import fixed_rule_events, occurrences
+from .text import load_strings, translator
 
 __all__ = [
     "build_payload",
@@ -33,6 +34,7 @@ __all__ = [
     "fixed_rule_events",
     "fixed_rule_payload",
     "is_hidden",
+    "load_strings",
     "mono_fill",
     "icon_ink",
     "next_change_at",
@@ -40,4 +42,5 @@ __all__ = [
     "parse_admin_form",
     "parse_cutoff",
     "resolve_stream",
+    "translator",
 ]

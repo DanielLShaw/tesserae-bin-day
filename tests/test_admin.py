@@ -399,7 +399,7 @@ class TestCalendarBins:
             mappings={LIVERPOOL: [mapping("Green", icon="leaf")]},
         )
         liverpool.stop()
-        html = page(client)
+        html = unescape(page(client))
         assert "can't be reached" in html
         assert 'value="Green"' in html
 

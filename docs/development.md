@@ -105,6 +105,7 @@ node --check bin_day/client.js bin_day_core/static/admin.js
 | `test_release.py` | Every root folder other than the two plugins is left out of the release tarball, as is the root `conftest.py`; the plugins' smoke tests ship |
 | `test_widget_browser.py` | The widget in headless Chromium at the cell sizes dashboards give it: every layout reading title bar, bins, then days left from the top left, fitting its cell; text following the style's type scale; black and white in the theme's inks; dividers only where the style draws rules; day labels never cut short; Auto colours following a theme set on the cell; small cells' wheelie bins taller than their count; bins growing when names are hidden; a long title; each canvas fragment fitting its box from the top left at its default size and smaller and larger, the bins and countdown growing with it |
 | `tests/js/client.test.js` | Day labels, chip overflow, the markup order of every layout, the title bar and its options, Show bin names, small cells with wheelie bins, each canvas fragment's markup, every word coming from `strings/en.json`, HTML and CSS escaping |
+| `test_strings.py` | Every language's strings files have the English keys and placeholders; falling back to the base language, then English; and, in a made-up language, that no word on Bin Day Core's page, or in a cell's errors, is left in English |
 | `bin_day/tests/`, `bin_day_core/tests/` | The plugins' smoke tests (above) |
 
 ### How the integration tests work
@@ -122,6 +123,35 @@ Home Assistant Core plugin at it, so the real request code, auth header and
 Tesserae's network permission checks all run. It answers like Home Assistant
 does, including a 400 for an unknown calendar, and can be told to fail or
 stop.
+
+## Adding a language
+
+Each plugin has a `strings` folder with one file per language, named by its
+tag (`nl.json`, `pt-BR.json`):
+
+1. Copy `bin_day/strings/en.json` to `bin_day/strings/<tag>.json` (the words
+   on the widget), and add the tag to `locales` in `bin_day/plugin.json`.
+2. Copy `bin_day_core/strings/en.json` to `bin_day_core/strings/<tag>.json`
+   (Bin Day Core's page and the errors a cell shows). Nothing else to declare:
+   Tesserae accepts `locales` only from widgets, so Bin Day Core reads its own
+   files.
+3. Translate the text on the right of each line. Keep the keys and anything in
+   braces, such as `{n}` or `{link}`, as they are. Keep the names of Tesserae's
+   own menus ("Settings, Widgets, Home Assistant Core") as Tesserae shows them.
+   Keep `automatic_gives` short ("(auto)"), or the dropdowns cut it off.
+
+To translate the widget's options in the dashboard editor too, add keys such
+as `cell_options.show_title.label` and `cell_options.show_title.help` to the
+widget's file.
+
+The widget uses each device's language. Bin Day Core's page and errors use the
+one in Tesserae's Settings, Server. Anything missing falls back to English.
+
+Icons and colours are still picked from English words in a bin's name
+(`bin_logic/resolve.py`), so keep the example names in `schedule_help` and
+`calendar_bins_help` in English.
+
+`uv run pytest --no-cov tests/test_strings.py` checks the files.
 
 ## Trying it by hand
 
@@ -213,6 +243,7 @@ says so; install the matching build with
 bin_day/              display widget (plugin.json, server.py, client.js, client.css)
 bin_day_core/         admin + data plugin
   bin_logic/          pure logic, no Tesserae imports; server.py loads it by path
+  strings/            its words, a file per language
   templates/          admin page
   static/             admin page script and styles
 tests/                pytest suites; tests/js/ for client.js

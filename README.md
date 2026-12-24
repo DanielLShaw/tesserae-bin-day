@@ -219,6 +219,12 @@ Tesserae checks each widget's network requests against what its
 `plugin.json` declares. Bin Day Core declares `network:*`, any address,
 because your Home Assistant can be at any address on your network.
 
+## Languages
+
+Bin Day is in English for now. To add your language, translate two short
+files and raise a pull request: see
+[Adding a language](docs/development.md#adding-a-language).
+
 ## Development
 
 To run the tests, try changes in a local Tesserae, or render the

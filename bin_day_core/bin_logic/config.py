@@ -26,6 +26,7 @@ from datetime import date
 
 from .resolve import clean_text
 from .schedule import MAX_EVERY_WEEKS
+from .text import english
 
 SOURCES = ("schedule", "calendar")
 CUSTOM = "custom"
@@ -63,31 +64,32 @@ def _row(form, prefix, fields):
     return row
 
 
-def _check_bin(row, where, errors):
-    """Validate one bin in place; append a message per problem."""
+def _check_bin(row, number, errors, t):
+    """Validate bin ``number`` in place; append a message per problem."""
     if not row["label"]:
-        errors.append(f"{where}: needs a name.")
+        errors.append(t("error_bin_name", number=number))
     try:
         row["first_date"] = date.fromisoformat(row["first_date"]).isoformat()
     except ValueError:
-        errors.append(f"{where}: needs a first collection date (YYYY-MM-DD).")
+        errors.append(t("error_bin_date", number=number))
     weeks = row["every_weeks"]
     if weeks.isdecimal() and 1 <= int(weeks) <= MAX_EVERY_WEEKS:
         row["every_weeks"] = int(weeks)
     else:
-        errors.append(f"{where}: must repeat every 1 to {MAX_EVERY_WEEKS} weeks (a whole number).")
+        errors.append(t("error_bin_weeks", number=number, max=MAX_EVERY_WEEKS))
 
 
-def parse_admin_form(form):
+def parse_admin_form(form, t=english):
     """``(config, errors)`` from the posted admin form. With errors, the config
     keeps what was typed so the page can show it again; save it only when
     ``errors`` is empty. Schedule rows are only checked while the manual
-    schedule is the source, so a hidden section never blocks a save."""
+    schedule is the source, so a hidden section never blocks a save. ``t`` words
+    the errors."""
     errors = []
     source = form.get("source") if form.get("source") in SOURCES else "schedule"
     calendar = clean_text(form.get("calendar"))
     if source == "calendar" and not calendar:
-        errors.append("Choose your Home Assistant bin calendar.")
+        errors.append(t("error_no_calendar"))
 
     schedule = []
     for n in _indices(form, "schedule"):
@@ -95,8 +97,8 @@ def parse_admin_form(form):
         if any(row[field] for field in BIN_FIELDS):
             schedule.append(row)
     if source == "schedule":
-        for position, row in enumerate(schedule, start=1):
-            _check_bin(row, f"Bin {position}", errors)
+        for number, row in enumerate(schedule, start=1):
+            _check_bin(row, number, errors, t)
 
     mappings = {clean_text(cal): [] for cal in _all(form, "mappings_for")}
     for n in _indices(form, "mappings"):

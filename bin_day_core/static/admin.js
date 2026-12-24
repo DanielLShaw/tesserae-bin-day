@@ -28,6 +28,7 @@
   };
 
   const calendarSelect = form.querySelector("[data-calendar-select]");
+  const calendarBins = form.querySelector("[data-calendar-bins]"); // carries the statuses' words
   const calendarLists = form.querySelector("[data-calendar-lists]");
   const titlesStatus = form.querySelector("[data-titles-status]");
   const addName = form.querySelector('[data-add-row="mappings"]');
@@ -68,7 +69,7 @@
   };
 
   const showCalendar = (calendar) => {
-    form.querySelector("[data-calendar-bins]").hidden = !calendar;
+    calendarBins.hidden = !calendar;
     for (const list of calendarLists.querySelectorAll("[data-calendar-rows]")) {
       list.hidden = list.dataset.calendarRows !== calendar;
     }
@@ -82,7 +83,7 @@
     showCalendar(calendar);
     if (!calendar || listFor(calendar) || fetching.has(calendar)) return;
     fetching.add(calendar);
-    statuses.set(calendar, "Reading the calendar…");
+    statuses.set(calendar, calendarBins.dataset.reading);
     showCalendar(calendar);
     try {
       const response = await fetch(`rows?calendar=${encodeURIComponent(calendar)}`);
@@ -94,7 +95,7 @@
       calendarLists.append(list);
       statuses.set(calendar, data.status);
     } catch {
-      statuses.set(calendar, "Couldn't read the calendar.");
+      statuses.set(calendar, calendarBins.dataset.unreadable);
     }
     fetching.delete(calendar);
     showCalendar(calendarSelect.value);

@@ -142,6 +142,11 @@ def section_hidden(html, kind):
     return "hidden" in match[0]
 
 
+def test_footer_shows_tesseraes_version(app, client, stored):
+    # Tesserae's page frame reads its own ``config``, so ours needs another name.
+    assert f"Tesserae v{app.config['APP_VERSION']}\n" in page(client)
+
+
 class TestSource:
     def test_manual_schedule_source_shows_only_its_section(self, client, stored):
         stored(source="schedule")

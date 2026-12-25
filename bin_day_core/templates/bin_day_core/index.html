@@ -30,13 +30,13 @@
     {{ card_head(t('source'), icon_name='plugs-connected', level=2) }}
     <div class="bd-sources" role="radiogroup" aria-label="{{ t('source') }}">
       <label class="bd-source">
-        <input type="radio" name="source" value="calendar"{% if config.source == 'calendar' %} checked{% endif %} data-source-radio>
+        <input type="radio" name="source" value="calendar"{% if bin_config.source == 'calendar' %} checked{% endif %} data-source-radio>
         <i class="ph ph-house-line" aria-hidden="true"></i>
         <span><strong>{{ t('source_calendar') }}</strong>
           <small>{{ t('source_calendar_help') }}</small></span>
       </label>
       <label class="bd-source">
-        <input type="radio" name="source" value="schedule"{% if config.source == 'schedule' %} checked{% endif %} data-source-radio>
+        <input type="radio" name="source" value="schedule"{% if bin_config.source == 'schedule' %} checked{% endif %} data-source-radio>
         <i class="ph ph-calendar-dots" aria-hidden="true"></i>
         <span><strong>{{ t('source_schedule') }}</strong>
           <small>{{ t('source_schedule_help') }}</small></span>
@@ -44,7 +44,7 @@
     </div>
   </section>
 
-  <section class="card" data-show-for="calendar"{% if config.source != 'calendar' %} hidden{% endif %}>
+  <section class="card" data-show-for="calendar"{% if bin_config.source != 'calendar' %} hidden{% endif %}>
     {{ card_head(t('calendar_heading'), icon_name='house-line', level=2) }}
     {% if ha_problem == 'unconfigured' %}
     <p class="field-help bd-note"><i class="ph ph-warning-circle" aria-hidden="true"></i>
@@ -60,17 +60,17 @@
         <option value="">{{ t('choose_calendar') }}</option>
         {%- set listed = calendar_options | map('first') | list %}
         {%- for option_value, option_label in calendar_options %}
-        <option value="{{ option_value }}"{% if option_value == config.calendar %} selected{% endif %}>{{ option_label }}</option>
+        <option value="{{ option_value }}"{% if option_value == bin_config.calendar %} selected{% endif %}>{{ option_label }}</option>
         {%- endfor %}
-        {%- if config.calendar and config.calendar not in listed %}
-        <option value="{{ config.calendar }}" selected>{{ config.calendar }}</option>
+        {%- if bin_config.calendar and bin_config.calendar not in listed %}
+        <option value="{{ bin_config.calendar }}" selected>{{ bin_config.calendar }}</option>
         {%- endif %}
       </select>
       {%- set link %}<a href="https://github.com/mampfes/hacs_waste_collection_schedule" target="_blank" rel="noreferrer">Waste Collection Schedule</a>{% endset %}
       <p class="field-help">{{ t('no_calendar_yet') | replace('{link}', link) }}</p>
     </div>
 
-    <div data-calendar-bins data-reading="{{ t('reading_calendar') }}" data-unreadable="{{ t('calendar_unreadable') }}"{% if not config.calendar %} hidden{% endif %}>
+    <div data-calendar-bins data-reading="{{ t('reading_calendar') }}" data-unreadable="{{ t('calendar_unreadable') }}"{% if not bin_config.calendar %} hidden{% endif %}>
       <h3 class="bd-sub">{{ t('calendar_bins') }}</h3>
       <p class="field-help">{{ t('calendar_bins_help') }}</p>
       <p class="field-help bd-note" data-titles-status aria-live="polite">{{ titles_status }}</p>
@@ -80,7 +80,7 @@
         </div>
         <div data-calendar-lists>
           {%- for list in mapping_lists %}
-          {{ calendar_rows(list.calendar, list.rows, list.start, list.calendar != config.calendar) }}
+          {{ calendar_rows(list.calendar, list.rows, list.start, list.calendar != bin_config.calendar) }}
           {%- endfor %}
         </div>
       </div>
@@ -88,7 +88,7 @@
     </div>
   </section>
 
-  <section class="card" data-show-for="schedule"{% if config.source != 'schedule' %} hidden{% endif %}>
+  <section class="card" data-show-for="schedule"{% if bin_config.source != 'schedule' %} hidden{% endif %}>
     {{ card_head(t('schedule_heading'), icon_name='calendar-dots', level=2) }}
     <p class="field-help">{{ t('schedule_help') }}</p>
     <div class="bd-scroll">

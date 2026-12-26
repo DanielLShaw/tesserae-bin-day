@@ -5,7 +5,7 @@ Colours are palette names here; hex conversion is a separate step.
 
 import pytest
 
-from bin_day_core.bin_logic import is_hidden, resolve_stream
+from bin_day_core.bin_logic import is_hidden, resolve, resolve_stream
 
 REFUSE = ("refuse", "trash", "black")
 RECYCLING = ("recycling", "recycle", "blue")
@@ -263,6 +263,58 @@ class TestLidColours:
         lid = resolve_stream("Blue lid bin", [{"match": "Blue lid bin", "lid_colour": "red"}])
         assert (body["body_colour"], body["lid_colour"]) == ("purple", "blue")
         assert (lid["body_colour"], lid["lid_colour"]) == ("dark_grey", "red")
+
+
+class TestAnotherLanguage:
+    """A second words file, read alongside English."""
+
+    WORDS = {
+        "materials": {"garden": ["tuin afval"], "paper": ["papier"], "recycling": ["recycling"]},
+        "colours": {"blue": ["blauw", "blauwe"], "light_blue": ["licht blauw"]},
+        "lid": ["deksel"],
+        "joined_endings": ["afval", "bak"],
+    }
+
+    @pytest.fixture(autouse=True)
+    def second_language(self, monkeypatch):
+        patterns = resolve._patterns({**resolve.BIN_WORDS, "xx": self.WORDS})
+        for name, value in zip(("_MATERIALS", "_COLOURS", "_LIDS"), patterns, strict=True):
+            monkeypatch.setattr(resolve, name, value)
+
+    @pytest.mark.parametrize(
+        ("title", "expected"),
+        [
+            ("Tuinafval", GARDEN),
+            ("Tuin afval", GARDEN),
+            ("Tuin-afval", GARDEN),
+            ("Papierbak", PAPER),
+            ("Papierafvalbak", PAPER),
+            ("Recyclingbak", RECYCLING),
+            ("Garden waste", GARDEN),
+            ("Papierversnipperaar", ("other", None, "grey")),
+        ],
+    )
+    def test_materials(self, title, expected):
+        id_, icon, colour = expected
+        assert resolve_stream(title) == stream(title, id_, icon, colour)
+
+    @pytest.mark.parametrize(
+        ("title", "body", "lid"),
+        [
+            ("Blauwe bak", "blue", "blue"),
+            ("Lichtblauw", "light_blue", "light_blue"),
+            ("Bak met blauw deksel", "dark_grey", "blue"),
+            ("Black bin with blue lid", "black", "blue"),
+        ],
+    )
+    def test_colours_and_lids(self, title, body, lid):
+        resolved = resolve_stream(title)
+        assert (resolved["body_colour"], resolved["lid_colour"]) == (body, lid)
+
+    def test_a_mapping_still_matches_only_whole_words(self):
+        mappings = [{"match": "papier", "body_colour": "red"}]
+        assert resolve_stream("Oud papier", mappings)["body_colour"] == "red"
+        assert resolve_stream("Papierbak", mappings)["body_colour"] == "white"
 
 
 def test_title_whitespace_is_trimmed():

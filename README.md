@@ -224,8 +224,10 @@ other.
 
 ## Languages
 
-Bin Day is in English for now. To add your language, translate two short
-files and raise a pull request: see
+Bin Day is in English for now, and picks icons and colours from English bin
+names. Names in other languages show as they are, on a grey bin with no icon
+until you set them in Bin Day Core. To add your language, translate three
+short files and raise a pull request: see
 [Adding a language](docs/development.md#adding-a-language).
 
 ## Development

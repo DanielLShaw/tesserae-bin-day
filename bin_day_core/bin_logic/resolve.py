@@ -110,6 +110,11 @@ def _icon(value):
     return text.removeprefix("ph-") or None
 
 
+def _spaced(text):
+    """``text`` with underscores as spaces, for names like "residual_waste"."""
+    return text.replace("_", " ")
+
+
 def _matches(text, patterns):
     """(start, end, value) for every hit of ``(regex, value)`` patterns."""
     for regex, value in patterns:
@@ -130,7 +135,7 @@ def _find_mapping(title, mappings):
         if clean_text(mapping["match"]).lower() == title.lower():
             return mapping
     for mapping in usable:
-        if _whole_word(re.escape(clean_text(mapping["match"]))).search(title):
+        if _whole_word(re.escape(_spaced(clean_text(mapping["match"])))).search(_spaced(title)):
             return mapping
     return {}
 
@@ -165,7 +170,8 @@ def resolve_stream(title, mappings=(), overrides=None):
         if field in OVERRIDE_FIELDS and clean_text(value)
     }
 
-    material_hit = _first_match(title, _MATERIALS)
+    text = _spaced(title)
+    material_hit = _first_match(text, _MATERIALS)
     material = material_hit[2] if material_hit else "other"
     icon = MATERIAL_STYLES[material][0] if material in MATERIAL_STYLES else None
     mapped_icon = _icon(mapping.get("icon"))
@@ -173,7 +179,7 @@ def resolve_stream(title, mappings=(), overrides=None):
         icon = mapped_icon
         material = ICON_MATERIALS.get(mapped_icon, material)
 
-    colour_text = _mask_materials(title)
+    colour_text = _mask_materials(text)
     lid_hit = _first_match(colour_text, _LIDS)
     if lid_hit:
         colour_text = _blank(colour_text, lid_hit[0], lid_hit[1])

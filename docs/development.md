@@ -162,7 +162,7 @@ language Tesserae is set to. In each file:
 - `materials` and `colours`: the words for each, in lower case, with every form
   a name might use ("blauw", "blauwe"). A space also matches a hyphen or
   nothing: "tuin afval" finds "tuin-afval" and "tuinafval". Otherwise only
-  whole words count.
+  whole words count. Underscores in a bin's name are read as spaces.
 - `lid`: the words for a lid, which follow a colour ("groen deksel").
 - `joined_endings`: words that may be joined to the end of a material, for
   languages that write "papierbak" as one word. Leave it empty (`[]`) if yours

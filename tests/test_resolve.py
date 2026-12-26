@@ -317,6 +317,33 @@ class TestAnotherLanguage:
         assert resolve_stream("Papierbak", mappings)["body_colour"] == "white"
 
 
+class TestUnderscores:
+    """Some calendars use codes as names: RD4's are "residual_waste" and so on."""
+
+    @pytest.mark.parametrize(
+        ("title", "expected"),
+        [
+            ("residual_waste", REFUSE),
+            ("green_waste", GARDEN),
+            ("pruning_waste", GARDEN),
+            ("PAPER_AND_CARD", PAPER),
+        ],
+    )
+    def test_are_read_as_spaces_and_kept_in_the_label(self, title, expected):
+        id_, icon, colour = expected
+        assert resolve_stream(title) == stream(title, id_, icon, colour)
+
+    def test_colours_and_lids(self):
+        title = "black_bin_blue_lid"
+        assert resolve_stream(title) == stream(title, "other", None, "black", "blue")
+
+    @pytest.mark.parametrize("match", ["residual", "residual waste", "residual_waste"])
+    def test_a_mapping_finds_words_either_way(self, match):
+        mappings = [{"match": match, "body_colour": "red"}]
+        for title in ("residual_waste", "Residual waste bin"):
+            assert resolve_stream(title, mappings)["body_colour"] == "red"
+
+
 def test_title_whitespace_is_trimmed():
     assert resolve_stream("  Recycling \n")["label"] == "Recycling"
 

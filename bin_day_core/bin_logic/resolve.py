@@ -7,9 +7,17 @@ and material keywords, after any user mapping. Colours are palette names
 Many councils give every bin the same body (usually black or dark grey) and
 tell them apart by lid, naming them by it: "blue-lidded bin", "pink lid". A
 colour word followed by "lid" colours only the lid.
+
+The words come from ``bin_words/<tag>.json`` beside plugin.json, one file per
+language. Every language is read at once, whatever Tesserae is set to: a
+calendar's bin names come from the council, not from Tesserae.
 """
 
+import json
 import re
+from pathlib import Path
+
+WORDS_DIR = Path(__file__).resolve().parent.parent / "bin_words"
 
 # Material stream -> (Phosphor icon, default colour name).
 MATERIAL_STYLES = {
@@ -21,63 +29,49 @@ MATERIAL_STYLES = {
     "paper": ("newspaper", "white"),
 }
 
-# Keyword or phrase -> material stream.
-MATERIAL_KEYWORDS = (
-    ("refuse", "refuse"),
-    ("general", "refuse"),
-    ("residual", "refuse"),
-    ("rubbish", "refuse"),
-    ("household waste", "refuse"),
-    ("non-recyclable", "refuse"),
-    ("landfill", "refuse"),
-    ("recycling", "recycling"),
-    ("recyclable", "recycling"),
-    ("mixed", "recycling"),
-    ("dry mixed", "recycling"),
-    ("garden", "garden"),
-    ("green waste", "garden"),
-    ("organic", "garden"),
-    ("food", "food"),
-    ("caddy", "food"),
-    ("glass", "glass"),
-    ("bottles", "glass"),
-    ("jars", "glass"),
-    ("paper", "paper"),
-    ("card", "paper"),
-    ("cardboard", "paper"),
-)
-
-# Colour word -> palette name.
-COLOUR_WORDS = (
-    ("dark grey", "dark_grey"),
-    ("dark gray", "dark_grey"),
-    ("light blue", "light_blue"),
-    ("light grey", "light_grey"),
-    ("light gray", "light_grey"),
-    ("black", "black"),
-    ("grey", "grey"),
-    ("gray", "grey"),
-    ("blue", "blue"),
-    ("green", "green"),
-    ("brown", "brown"),
-    ("purple", "purple"),
-    ("pink", "pink"),
-    ("maroon", "maroon"),
-    ("burgundy", "burgundy"),
-    ("red", "red"),
-    ("yellow", "yellow"),
-    ("orange", "orange"),
-    ("white", "white"),
-)
-
 FALLBACK_COLOUR = "grey"
 LID_CODED_BODY = "dark_grey"  # the body of a bin named by its lid colour
 
-# "blue lid", "red-lidded", "grey lids": colour word -> lid colour.
-_LID_PHRASES = [
-    (re.compile(rf"\b{re.escape(word)}[\s-]*lid(?:s|ded)?\b", re.IGNORECASE), name)
-    for word, name in COLOUR_WORDS
-]
+
+def _whole_word(regex):
+    return re.compile(rf"\b{regex}\b", re.IGNORECASE)
+
+
+def _any_of(words):
+    return "(?:" + "|".join(map(re.escape, words)) + ")"
+
+
+def _phrase(text):
+    """A regex for ``text``. A space also matches a hyphen or nothing, so
+    "tuin afval" finds "tuin-afval" and "tuinafval"."""
+    return r"[\s-]?".join(map(re.escape, text.split()))
+
+
+def load_words(folder=WORDS_DIR):
+    """``{locale: words}`` for every language's file in ``folder``."""
+    return {
+        path.stem: json.loads(path.read_text(encoding="utf-8"))
+        for path in sorted(folder.glob("*.json"))
+    }
+
+
+def _patterns(languages):
+    """The words of every language as ``(regex, value)`` lists: materials,
+    colours and lid colours ("blue lid", "red-lidded", "groen deksel")."""
+    materials, colours, lids = [], [], []
+    for words in languages.values():
+        endings = _any_of(words["joined_endings"]) + "*" if words["joined_endings"] else ""
+        lid = r"[\s-]*" + _any_of(words["lid"])
+        for material, phrases in words["materials"].items():
+            materials += [(_whole_word(_phrase(p) + endings), material) for p in phrases]
+        for colour, phrases in words["colours"].items():
+            colours += [(_whole_word(_phrase(p)), colour) for p in phrases]
+            lids += [(_whole_word(_phrase(p) + lid), colour) for p in phrases]
+    return materials, colours, lids
+
+
+BIN_WORDS = load_words()
+_MATERIALS, _COLOURS, _LIDS = _patterns(BIN_WORDS)
 
 # Stream ids in display order: the materials, then anything unrecognised.
 STREAM_ORDER = (*MATERIAL_STYLES, "other")
@@ -89,7 +83,12 @@ OVERRIDE_FIELDS = ("icon", "body_colour", "lid_colour")
 
 # Accepted spellings of a palette colour in a user mapping: the colour words
 # ("Light blue", "gray") and the palette names themselves ("light_blue").
-_COLOUR_LOOKUP = dict(COLOUR_WORDS) | {name: name for _, name in COLOUR_WORDS}
+_COLOUR_LOOKUP = {
+    spelling: name
+    for words in BIN_WORDS.values()
+    for name, phrases in words["colours"].items()
+    for spelling in (name, *phrases)
+}
 _HEX_COLOUR = re.compile(r"#(?:[0-9a-f]{3}|[0-9a-f]{6})", re.IGNORECASE)
 
 
@@ -111,16 +110,16 @@ def _icon(value):
     return text.removeprefix("ph-") or None
 
 
-def _matches(text, phrases):
-    """(start, end, value) for every whole-word, case-insensitive phrase hit."""
-    for phrase, value in phrases:
-        for m in re.finditer(rf"\b{re.escape(phrase)}\b", text, re.IGNORECASE):
+def _matches(text, patterns):
+    """(start, end, value) for every hit of ``(regex, value)`` patterns."""
+    for regex, value in patterns:
+        for m in regex.finditer(text):
             yield m.start(), m.end(), value
 
 
-def _first_match(text, phrases):
+def _first_match(text, patterns):
     """The earliest hit in ``text``, or None."""
-    return min(_matches(text, phrases), key=lambda hit: hit[0], default=None)
+    return min(_matches(text, patterns), key=lambda hit: hit[0], default=None)
 
 
 def _find_mapping(title, mappings):
@@ -131,7 +130,7 @@ def _find_mapping(title, mappings):
         if clean_text(mapping["match"]).lower() == title.lower():
             return mapping
     for mapping in usable:
-        if _first_match(title, [(clean_text(mapping["match"]), mapping)]):
+        if _whole_word(re.escape(clean_text(mapping["match"]))).search(title):
             return mapping
     return {}
 
@@ -142,17 +141,9 @@ def _blank(text, start, end):
 
 def _mask_materials(title):
     """Blank out material phrases so "green waste" is not read as a colour."""
-    for start, end, _ in _matches(title, MATERIAL_KEYWORDS):
+    for start, end, _ in _matches(title, _MATERIALS):
         title = _blank(title, start, end)
     return title
-
-
-def _lid_match(text):
-    """The earliest "<colour> lid" phrase in ``text`` as (start, end, colour)."""
-    hits = [
-        (m.start(), m.end(), name) for regex, name in _LID_PHRASES for m in regex.finditer(text)
-    ]
-    return min(hits, key=lambda hit: hit[0], default=None)
 
 
 def resolve_stream(title, mappings=(), overrides=None):
@@ -174,7 +165,7 @@ def resolve_stream(title, mappings=(), overrides=None):
         if field in OVERRIDE_FIELDS and clean_text(value)
     }
 
-    material_hit = _first_match(title, MATERIAL_KEYWORDS)
+    material_hit = _first_match(title, _MATERIALS)
     material = material_hit[2] if material_hit else "other"
     icon = MATERIAL_STYLES[material][0] if material in MATERIAL_STYLES else None
     mapped_icon = _icon(mapping.get("icon"))
@@ -183,13 +174,13 @@ def resolve_stream(title, mappings=(), overrides=None):
         material = ICON_MATERIALS.get(mapped_icon, material)
 
     colour_text = _mask_materials(title)
-    lid_hit = _lid_match(colour_text)
+    lid_hit = _first_match(colour_text, _LIDS)
     if lid_hit:
         colour_text = _blank(colour_text, lid_hit[0], lid_hit[1])
         default_colour = LID_CODED_BODY
     else:
         default_colour = MATERIAL_STYLES.get(material, (None, FALLBACK_COLOUR))[1]
-    colour_hit = _first_match(colour_text, COLOUR_WORDS)
+    colour_hit = _first_match(colour_text, _COLOURS)
     body = _colour(mapping.get("body_colour")) or (colour_hit[2] if colour_hit else default_colour)
     return {
         "id": material,

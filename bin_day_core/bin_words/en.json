@@ -1,0 +1,30 @@
+{
+  "materials": {
+    "refuse": ["refuse", "general", "residual", "rubbish", "household waste", "non-recyclable", "landfill"],
+    "recycling": ["recycling", "recyclable", "mixed", "dry mixed"],
+    "garden": ["garden", "green waste", "organic"],
+    "food": ["food", "caddy"],
+    "glass": ["glass", "bottles", "jars"],
+    "paper": ["paper", "card", "cardboard"]
+  },
+  "colours": {
+    "dark_grey": ["dark grey", "dark gray"],
+    "light_blue": ["light blue"],
+    "light_grey": ["light grey", "light gray"],
+    "black": ["black"],
+    "grey": ["grey", "gray"],
+    "blue": ["blue"],
+    "green": ["green"],
+    "brown": ["brown"],
+    "purple": ["purple"],
+    "pink": ["pink"],
+    "maroon": ["maroon"],
+    "burgundy": ["burgundy"],
+    "red": ["red"],
+    "yellow": ["yellow"],
+    "orange": ["orange"],
+    "white": ["white"]
+  },
+  "lid": ["lid", "lids", "lidded"],
+  "joined_endings": []
+}

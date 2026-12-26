@@ -89,7 +89,7 @@ node --check bin_day/client.js bin_day_core/static/admin.js
 
 | Tests | Covers |
 | --- | --- |
-| `test_resolve.py` | Event title to icon and colours: user mappings, colour words, lid colours ("blue lid"), material keywords, fallback; Liverpool and Stockport titles; hiding a title |
+| `test_resolve.py` | Event title to icon and colours: user mappings, colour words, lid colours ("blue lid"), material keywords, fallback; a second language's words; Liverpool and Stockport titles; hiding a title |
 | `test_schedule.py` | Fixed-rule dates: 1 to 8 weekly cycles and their phase, future start, year boundary, clock changes |
 | `test_collections.py` | The 0 to 7 day window, the cutoff time, same-day merge, de-duplication, the `next_change_at` refresh hint |
 | `test_palette.py` | Colour names to hex, a black or white icon that contrasts with each bin and chip fill, and each bin's black-and-white fill |
@@ -105,7 +105,7 @@ node --check bin_day/client.js bin_day_core/static/admin.js
 | `test_release.py` | Every root folder other than the two plugins is left out of the release tarball, as is the root `conftest.py`; the plugins' smoke tests ship |
 | `test_widget_browser.py` | The widget in headless Chromium at the cell sizes dashboards give it: every layout reading title bar, bins, then days left from the top left, fitting its cell; text following the style's type scale; black and white in the theme's inks; dividers only where the style draws rules; day labels never cut short, nor the bottoms of letters such as "g"; Auto colours following a theme set on the cell; small cells' wheelie bins taller than their count; bins growing when names are hidden; a long title; each canvas fragment fitting its box from the top left at its default size and smaller and larger, the bins and countdown growing with it |
 | `tests/js/client.test.js` | Day labels, chip overflow, the markup order of every layout, the title bar and its options, Show bin names, small cells with wheelie bins, each canvas fragment's markup, every word coming from `strings/en.json`, HTML and CSS escaping |
-| `test_strings.py` | Every language's strings files have the English keys and placeholders; falling back to the base language, then English; and, in a made-up language, that no word on Bin Day Core's page, or in a cell's errors, is left in English |
+| `test_strings.py` | Every language's strings files have the English keys and placeholders, and it has a bin words file naming every material and colour; falling back to the base language, then English; and, in a made-up language, that no word on Bin Day Core's page, or in a cell's errors, is left in English |
 | `bin_day/tests/`, `bin_day_core/tests/` | The plugins' smoke tests (above) |
 
 ### How the integration tests work
@@ -126,8 +126,8 @@ stop.
 
 ## Adding a language
 
-Each plugin has a `strings` folder with one file per language, named by its
-tag (`nl.json`, `pt-BR.json`):
+Each language has three files, named by its tag (`nl.json`, `pt-BR.json`): its
+strings for each plugin, and the words Bin Day looks for in bins' names:
 
 1. Copy `bin_day/strings/en.json` to `bin_day/strings/<tag>.json` (the words
    on the widget), and add the tag to `locales` in `bin_day/plugin.json`.
@@ -140,6 +140,9 @@ tag (`nl.json`, `pt-BR.json`):
    braces, such as `{n}` or `{link}`, as they are. Keep the names of Tesserae's
    own menus ("Settings, Widgets, Home Assistant Core") as Tesserae shows them.
    Keep `automatic_gives` short ("(auto)"), or the dropdowns cut it off.
+4. Copy `bin_day_core/bin_words/en.json` to `bin_day_core/bin_words/<tag>.json`
+   and replace its words with your language's (see [Bin words](#bin-words)). A
+   regional language such as `pt-BR` can do without, if `pt` has one.
 
 Tesserae can also translate the widget's options in the dashboard editor
 (their labels and help, not the choices in a dropdown). To include them, add
@@ -150,9 +153,28 @@ English is in `bin_day/plugin.json`.
 The widget uses each device's language. Bin Day Core's page and errors use the
 one in Tesserae's Settings, Server. Anything missing falls back to English.
 
-Icons and colours are still picked from English words in a bin's name
-(`bin_logic/resolve.py`), so keep the example names in `schedule_help` and
-`calendar_bins_help` in English.
+### Bin words
+
+Bin Day picks a bin's icon and colours from the words in its name, listed in
+`bin_day_core/bin_words/`. It reads every language's words at once, whatever
+language Tesserae is set to. In each file:
+
+- `materials` and `colours`: the words for each, in lower case, with every form
+  a name might use ("blauw", "blauwe"). A space also matches a hyphen or
+  nothing: "tuin afval" finds "tuin-afval" and "tuinafval". Otherwise only
+  whole words count.
+- `lid`: the words for a lid, which follow a colour ("groen deksel").
+- `joined_endings`: words that may be joined to the end of a material, for
+  languages that write "papierbak" as one word. Leave it empty (`[]`) if yours
+  doesn't.
+
+Leave out a word that means something else in another language's bin names.
+"Plastic" as recycling, for example, would turn the English "Plastic and glass"
+from glass into recycling.
+
+With its words in place, translate the example names in `schedule_help` too, and
+check they come out as the sentence says. Liverpool's "Green" in
+`calendar_bins_help` is a real bin's name, so it stays as it is.
 
 `uv run pytest --no-cov tests/test_strings.py` checks the files.
 
@@ -247,6 +269,7 @@ bin_day/              display widget (plugin.json, server.py, client.js, client.
 bin_day_core/         admin + data plugin
   bin_logic/          pure logic, no Tesserae imports; server.py loads it by path
   strings/            its words, a file per language
+  bin_words/          the words read in bins' names, a file per language
   templates/          admin page
   static/             admin page script and styles
 tests/                pytest suites; tests/js/ for client.js

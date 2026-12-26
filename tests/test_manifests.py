@@ -30,13 +30,17 @@ def test_both_plugins_share_one_version():
     assert manifest("bin_day")["version"] == manifest("bin_day_core")["version"]
 
 
+def test_both_need_the_tesserae_that_lets_ha_core_reach_home_assistant():
+    # Older ones refuse the connection unless the core declares network:*.
+    assert {manifest(f)["tesserae_min"] for f in ("bin_day", "bin_day_core")} == {"0.513.0"}
+
+
 def test_the_widget_declares_it_fetches_through_its_core():
     assert manifest("bin_day")["requires"] == ["plugin:bin_day_core"]
 
 
-def test_the_core_may_reach_any_host_as_home_assistant_is_wherever_the_user_set_it():
+def test_the_core_reaches_the_network_only_through_home_assistant_core():
     assert manifest("bin_day_core")["requires"] == [
-        "network:*",
         "plugin:ha_core",
         "settings:plugin/ha_core",
         "settings:app",

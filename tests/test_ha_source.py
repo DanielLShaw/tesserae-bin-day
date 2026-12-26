@@ -98,13 +98,13 @@ class TestCapabilities:
         assert registry.get("bin_day").capabilities.declared
         assert shown(cell_data(client)) == LIVERPOOL_SHOWN
 
-    def test_without_network_on_the_core_the_cell_could_not(
+    def test_without_ha_core_declared_the_cell_could_not(
         self, client, registry, liverpool, monkeypatch
     ):
         from app.capabilities import parse
 
         core = registry.get("bin_day_core")
-        monkeypatch.setattr(core, "capabilities", parse("bin_day_core", ["plugin:ha_core"]))
+        monkeypatch.setattr(core, "capabilities", parse("bin_day_core", ["settings:app"]))
         assert cell_data(client)["error"].startswith(f"Couldn't load {LIVERPOOL}")
 
 

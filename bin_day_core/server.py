@@ -345,7 +345,7 @@ def _render_admin(config, t, errors=(), posted=False):
     lists, status = _mapping_lists(config, ha_problem, posted, t)
     return render_template(
         "bin_day_core/index.html",
-        config=config,
+        bin_config=config,  # not ``config``: Tesserae's page frame reads its own
         errors=errors,
         calendar_options=options,
         ha_problem=ha_problem,

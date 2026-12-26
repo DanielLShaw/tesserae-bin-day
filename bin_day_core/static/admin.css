@@ -219,11 +219,60 @@
   width: 30px;
 }
 
+/* ---- a snug table --------------------------------------------------------- */
+/* Tesserae's sidebar leaves the page about 58rem in a 1280px window. Closer
+   spacing and type keep the table there, with every choice still readable;
+   the icons get more of the width as their dropdowns hold a picture too. */
+@container (min-width: 57.01rem) and (max-width: 72rem) {
+  .bd-head,
+  .bd-row {
+    column-gap: 6px;
+  }
+
+  .bd-row {
+    padding: 8px;
+  }
+
+  .bd-head {
+    padding-inline: 9px;
+  }
+
+  .bd-bin {
+    grid-template-columns: minmax(8rem, 1.6fr) 7.5rem 5.4rem minmax(9.5rem, 1fr) repeat(2, minmax(8rem, 0.8fr)) 62px;
+  }
+
+  .bd-mapping {
+    grid-template-columns: minmax(8rem, 1.2fr) minmax(7rem, 1fr) minmax(9.75rem, 1fr) repeat(2, minmax(8rem, 0.8fr)) 62px;
+  }
+
+  .bd-form .bd-row :is(input:not([type="color"]), select) {
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 13px !important; /* over the size Tesserae sets for every control */
+  }
+
+  .bd-form .bd-row select {
+    padding-right: 22px;
+    /* Tesserae's arrow, drawn as two halves, nearer the edge */
+    background-position:
+      calc(100% - 13px) 50%,
+      calc(100% - 7px) 50%;
+  }
+
+  .bd-icon-preview {
+    left: 8px;
+  }
+
+  .bd-form .bd-row .bd-icon-preview + select {
+    padding-left: 30px;
+  }
+}
+
 /* ---- rows on a narrow screen ----------------------------------------------- */
-/* Too narrow for the table (the schedule's 7 columns need about 61rem): each
+/* Too narrow for the table (the schedule's 7 columns need about 57rem): each
    row becomes a card, the bin's name and buttons on top, then a line per
    field with its name beside it. Cards sit two across where they fit. */
-@container (max-width: 61rem) {
+@container (max-width: 57rem) {
   .bd-head {
     display: none;
   }

@@ -118,7 +118,22 @@ def test_display_stream_converts_colours_and_adds_icon_colour():
         "icon_colour": "#ffffff",
         "chip_icon_colour": "#000000",
         "mono_fill": "solid",
+        "eink": {
+            "body_colour": "#000000",
+            "lid_colour": "#ffffff",
+            "icon_colour": "#ffffff",
+            "chip_icon_colour": "#000000",
+        },
     }
+
+
+def test_the_e_ink_colours_come_along_for_flat_ink_themes():
+    stream = {"id": "other", "label": "Bin", "icon": None}
+    stream |= {"body_colour": "green", "lid_colour": "yellow"}
+    screen, eink = display_stream(stream), display_stream(stream, eink=True)
+    assert screen["body_colour"] != "#00ff00"
+    assert screen["eink"] == {key: eink[key] for key in screen["eink"]}
+    assert screen["eink"]["body_colour"] == "#00ff00"
 
 
 def test_the_chip_icon_is_picked_against_the_lid():

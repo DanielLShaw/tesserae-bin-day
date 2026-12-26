@@ -20,7 +20,7 @@ dev = [
 
 # Integration tests boot a real Tesserae app from a pinned checkout in
 # .tesserae/ (gitignored):
-#   git clone --depth 1 --branch v0.436.1 https://github.com/dmellok/tesserae .tesserae
+#   git clone --depth 1 --branch v0.579.0 https://github.com/dmellok/tesserae .tesserae
 host = ["tesserae"]
 
 [tool.uv]

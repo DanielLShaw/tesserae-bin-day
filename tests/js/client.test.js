@@ -461,6 +461,19 @@ describe("mono rendering", () => {
     assert.ok(!isMonoHtml(drawThemed("sm", { days: [TOMORROW] }, { colours: "auto" }, LIGHT)));
   });
 
+  test("Auto takes the e-ink colours on a theme of only panel inks", () => {
+    const eink = { body_colour: "#00ff00", lid_colour: "#00ff00", icon_colour: "#ffffff", chip_icon_colour: "#ffffff" };
+    const data = { days: [{ ...TOMORROW, streams: [{ ...REFUSE, eink }] }] };
+    const inks = ["#FF0000", "#000000", "#00FF00", "#0000FF", "#000000", "#FFFF00"];
+    for (const options of [{ colours: "auto" }, {}]) {
+      const html = drawThemed("sm", data, options, inks);
+      assert.ok(html.includes("--fill:#00ff00") && !isMonoHtml(html));
+    }
+    assert.ok(!drawThemed("sm", data, { colours: "auto" }, LIGHT).includes("#00ff00"));
+    assert.ok(!drawThemed("sm", data, { colours: "colour" }, inks).includes("#00ff00"));
+    assert.ok(drawThemed("sm", { error: "Oh no" }, { colours: "auto" }, inks).includes("Oh no"));
+  });
+
   test("Black & white forces mono on any theme", () => {
     assert.ok(isMonoHtml(drawThemed("sm", { days: [TOMORROW] }, { colours: "mono" }, LIGHT)));
   });

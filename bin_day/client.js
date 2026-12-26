@@ -26,6 +26,8 @@
 // white, dotted or cross-hatched; refuse solid, garden hatched, recycling
 // white, others by colour). The Colours option picks it, or Auto follows a
 // theme whose accents are all black, white or grey (paper, newsprint).
+// On a theme made only of e-ink inks (Tesserae's flat ink themes), Auto takes
+// each bin's e-ink colours (stream.eink) so they print as solid ink too.
 // Bin colours arrive as hex from the server (they are the colours of real
 // bins); everything else paints from Spectra tokens in client.css.
 
@@ -109,6 +111,15 @@ function themeAccents(shadow) {
 }
 
 const followsTheme = (options) => !["mono", "colour", "eink"].includes(options?.colours);
+
+// The colours in Tesserae's flat ink themes: Spectra 6's inks.
+const INKS = ["0,0,0", "255,255,255", "255,255,0", "255,0,0", "0,0,255", "0,255,0"];
+
+// True when every colour is exactly one of those inks.
+export const isInkPalette = (colours) =>
+  colours.length > 0 && colours.every((colour) => INKS.includes(String(parseColour(colour))));
+
+const inkDay = (day) => ({ ...day, streams: day.streams.map((stream) => ({ ...stream, ...stream.eink })) });
 
 function isMono(shadow, options) {
   if (!followsTheme(options)) return options.colours === "mono";
@@ -361,7 +372,11 @@ export default function render(shadow, ctx) {
   // A canvas piece, or null for the whole widget ("full", or an id it doesn't know).
   const asked = ctx.fragment ?? ctx.cell.fragment;
   const fragment = Object.hasOwn(FRAGMENTS, asked ?? "") ? asked : null;
-  const data = ctx.data;
+  const mono = isMono(shadow, ctx.cell.options);
+  let data = ctx.data;
+  if (!mono && followsTheme(ctx.cell.options) && Array.isArray(data?.days) && isInkPalette(themeAccents(shadow))) {
+    data = { ...data, days: data.days.map(inkDay) };
+  }
   const t = words(ctx);
   const named = ctx.cell.options?.show_names !== false;
   let body;
@@ -375,7 +390,6 @@ export default function render(shadow, ctx) {
   else if (size === "md") body = mdBody(data.days, ctx.locale, t, named);
   else if (size === "lg") body = lgBody(data.days, ctx.locale, t, named);
   else body = smBody(data.days, t);
-  const mono = isMono(shadow, ctx.cell.options);
   shadow.innerHTML = `${STYLESHEETS}
   <div class="w bin-day size-${size}${fragment ? ` frag-${fragment}` : ""}${mono ? " mono" : ""}" data-widget="bin_day">
     ${mono ? PATTERNS : ""}${fragment ? "" : titleBar(ctx.cell.options, t)}<div class="w-body">${body}</div>

@@ -125,17 +125,26 @@ def mono_fill(stream):
     return "white" if lum > 0.5 else "dotted"
 
 
-def display_stream(stream, eink=False):
-    """``stream`` with hex body and lid colours from the screen or e-ink set,
-    the icon colour on its body and on its chip (which shows the lid colour,
-    the one lid-coded bins are named by), and its black-and-white ``mono_fill``."""
+def _fills(stream, eink):
     body = colour_hex(stream["body_colour"], eink)
     lid = colour_hex(stream["lid_colour"], eink)
     return {
-        **stream,
         "body_colour": body,
         "lid_colour": lid,
         "icon_colour": icon_ink(body, eink),
         "chip_icon_colour": icon_ink(lid, eink),
+    }
+
+
+def display_stream(stream, eink=False):
+    """``stream`` with hex body and lid colours from the screen or e-ink set,
+    the icon colour on its body and on its chip (which shows the lid colour,
+    the one lid-coded bins are named by), and its black-and-white ``mono_fill``.
+    ``eink`` holds the same colours from the e-ink set: only the browser knows
+    the cell's theme, so client.js swaps them in when Auto meets a flat ink one."""
+    return {
+        **stream,
+        **_fills(stream, eink),
         "mono_fill": mono_fill(stream),
+        "eink": _fills(stream, True),
     }

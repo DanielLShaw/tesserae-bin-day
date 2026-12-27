@@ -11,6 +11,7 @@ import importlib.util
 import json
 import re
 import sys
+import threading
 import urllib.error
 from datetime import datetime
 from pathlib import Path
@@ -54,6 +55,8 @@ logic = _load_logic()
 DEFAULT_CONFIG = {"source": "schedule", "calendar": "", "schedule": [], "mappings": {}}
 DISCOVERY_DAYS = 56  # how far ahead the admin page looks for a calendar's bin titles
 STRINGS = logic.load_strings()
+# A dashboard's cells load at once and share files, and Windows won't replace an open one.
+_FILES = threading.Lock()
 
 
 def _translator():
@@ -81,7 +84,7 @@ def _config_path():
 def load_config():
     """The saved config, with defaults for anything missing or unreadable."""
     try:
-        raw = json.loads(_config_path().read_text(encoding="utf-8"))
+        raw = _read_json(_config_path())
     except (OSError, ValueError):
         raw = {}
     if not isinstance(raw, dict):
@@ -105,11 +108,17 @@ def _mappings_by_calendar(mappings, calendar):
     return {cal: rows for cal, rows in mappings.items() if isinstance(rows, list)}
 
 
+def _read_json(path):
+    with _FILES:
+        return json.loads(path.read_text(encoding="utf-8"))
+
+
 def _write_json(path, value):
     """Write atomically so a crash mid-write never leaves a corrupt file."""
     tmp = path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(value, indent=2), encoding="utf-8")
-    tmp.replace(path)
+    with _FILES:
+        tmp.write_text(json.dumps(value, indent=2), encoding="utf-8")
+        tmp.replace(path)
 
 
 def save_config(config):
@@ -142,7 +151,7 @@ def _cache_path(entity_id):
 def _read_cache(entity_id):
     """The last HA answer for ``entity_id`` as ``{fetched_at, events}``, or {}."""
     try:
-        cached = json.loads(_cache_path(entity_id).read_text(encoding="utf-8"))
+        cached = _read_json(_cache_path(entity_id))
     except (OSError, ValueError):
         return {}
     if not isinstance(cached, dict) or not isinstance(cached.get("events"), list):

@@ -1,6 +1,7 @@
 """The Home Assistant calendar source, end to end against a fake HA."""
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
@@ -169,6 +170,18 @@ class TestFetch:
 
 
 class TestCache:
+    def test_cells_loading_at_once_can_all_save_and_read(self, app, registry):
+        core = registry.get("bin_day_core").server_module
+        config = {"source": "calendar", "calendar": LIVERPOOL, "schedule": [], "mappings": {}}
+
+        def save_and_read(_):
+            with app.app_context():
+                core.save_config(config)
+                return core.load_config()
+
+        with ThreadPoolExecutor(8) as pool:
+            assert all(loaded == config for loaded in pool.map(save_and_read, range(200)))
+
     def test_within_an_hour_the_cached_answer_is_used(self, client, liverpool, clock):
         cell_data(client)
         clock.now = TUE_8AM + timedelta(minutes=59)

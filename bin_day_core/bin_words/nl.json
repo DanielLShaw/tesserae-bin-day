@@ -1,30 +1,30 @@
 {
   "materials": {
-    "refuse": ["restafval"],
-    "recycling": ["recycling"],
-    "garden": ["gft", "groen", "snoeiafval"],
-    "food": ["pmd", "plastic+"],
-    "glass": ["glas"],
-    "paper": ["papier", "oud papier"]
+    "refuse": ["rest", "restwagen", "sortibak", "huisvuil", "huis afval", "huishoudelijk afval", "vuilnis", "niet recyclebaar", "niet recyclebare"],
+    "recycling": ["recycling", "recyclebaar", "recyclebare", "pmd", "pbd", "plastic afval", "plasticbak", "plastic verpakkingen", "verpakkingen", "kunststof", "blik", "drinkpak", "drinkpakken", "drankkartons"],
+    "garden": ["gft", "gfte", "tuin afval", "groen afval", "snoei afval", "snoeihout", "takken"],
+    "food": ["etensresten", "voedselresten", "voedsel afval", "keuken afval", "keukenemmer"],
+    "glass": ["glas", "flessen", "potten"],
+    "paper": ["papier", "karton"]
   },
   "colours": {
-    "dark_grey": ["donker grijs"],
-    "light_blue": ["licht blauw"],
-    "light_grey": ["licht grijs"],
-    "black": ["zwart"],
-    "grey": ["grijs"],
-    "blue": ["blauw"],
-    "green": ["groen"],
-    "brown": ["bruin"],
-    "purple": ["paars"],
+    "dark_grey": ["donker grijs", "donker grijze"],
+    "light_blue": ["licht blauw", "licht blauwe"],
+    "light_grey": ["licht grijs", "licht grijze"],
+    "black": ["zwart", "zwarte"],
+    "grey": ["grijs", "grijze"],
+    "blue": ["donker blauw", "donker blauwe", "blauw", "blauwe"],
+    "green": ["donker groen", "donker groene", "licht groen", "licht groene", "groen", "groene"],
+    "brown": ["donker bruin", "donker bruine", "licht bruin", "licht bruine", "bruin", "bruine"],
+    "purple": ["paars", "paarse"],
     "pink": ["roze"],
-    "maroon": ["donker rood"],
-    "burgundy": ["roodbruin"],
-    "red": ["rood"],
-    "yellow": ["geel"],
+    "maroon": ["donker rood", "donker rode"],
+    "burgundy": ["roodbruin", "roodbruine", "bordeaux", "bordeauxrood", "bordeauxrode"],
+    "red": ["rood", "rode"],
+    "yellow": ["geel", "gele"],
     "orange": ["oranje"],
-    "white": ["wit"]
+    "white": ["wit", "witte"]
   },
-  "lid": ["deksel"],
-  "joined_endings": []
+  "lid": ["deksel", "deksels"],
+  "joined_endings": ["afval", "bak", "bakken", "container", "containers", "emmer", "emmers", "kliko", "klikos", "zak", "zakken"]
 }

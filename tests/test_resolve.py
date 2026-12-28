@@ -317,6 +317,43 @@ class TestAnotherLanguage:
         assert resolve_stream("Papierbak", mappings)["body_colour"] == "white"
 
 
+class TestDutch:
+    @pytest.mark.parametrize(
+        ("title", "expected"),
+        [
+            ("Restafval", REFUSE),
+            ("Restafvalcontainer", REFUSE),
+            ("PMD", RECYCLING),
+            ("Plastic, blik en drinkpakken", RECYCLING),
+            ("GFT", GARDEN),
+            ("Groente, fruit en tuinafval", GARDEN),
+            ("Etensresten", FOOD),
+            ("Glasbak", GLASS),
+            ("Oud papier en karton", PAPER),
+            ("Papiercontainer", PAPER),
+        ],
+    )
+    def test_materials(self, title, expected):
+        assert resolve_stream(title) == stream(title, *expected)
+
+    @pytest.mark.parametrize(
+        ("title", "expected"),
+        [
+            ("Groene container", ("other", None, "green")),
+            ("Donkergrijze bak", ("other", None, "dark_grey")),
+            ("Restafval groen deksel", ("refuse", "trash", "dark_grey", "green")),
+            # The examples on Bin Day Core's page.
+            ("Blauwe recyclingbak", ("recycling", "recycle", "blue")),
+            ("Tuinafval met groen deksel", ("garden", "leaf", "dark_grey", "green")),
+        ],
+    )
+    def test_colours_and_lids(self, title, expected):
+        assert resolve_stream(title) == stream(title, *expected)
+
+    def test_plastic_alone_leaves_english_names_as_they_were(self):
+        assert resolve_stream("Plastic and glass")["id"] == "glass"
+
+
 class TestUnderscores:
     """Some calendars use codes as names: RD4's are "residual_waste" and so on."""
 

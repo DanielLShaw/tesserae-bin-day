@@ -353,6 +353,7 @@
     "palette": "extended"
   },
   "locales": [
-    "en"
+    "en",
+    "nl"
   ]
 }

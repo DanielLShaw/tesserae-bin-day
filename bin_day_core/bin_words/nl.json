@@ -1,0 +1,30 @@
+{
+  "materials": {
+    "refuse": ["restafval"],
+    "recycling": ["recycling"],
+    "garden": ["gft", "groen", "snoeiafval"],
+    "food": ["pmd", "plastic+"],
+    "glass": ["glas"],
+    "paper": ["papier", "oud papier"]
+  },
+  "colours": {
+    "dark_grey": ["donker grijs"],
+    "light_blue": ["licht blauw"],
+    "light_grey": ["licht grijs"],
+    "black": ["zwart"],
+    "grey": ["grijs"],
+    "blue": ["blauw"],
+    "green": ["groen"],
+    "brown": ["bruin"],
+    "purple": ["paars"],
+    "pink": ["roze"],
+    "maroon": ["donker rood"],
+    "burgundy": ["roodbruin"],
+    "red": ["rood"],
+    "yellow": ["geel"],
+    "orange": ["oranje"],
+    "white": ["wit"]
+  },
+  "lid": ["deksel"],
+  "joined_endings": []
+}

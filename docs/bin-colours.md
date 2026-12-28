@@ -25,6 +25,9 @@ applies wins:
    lid colour gets a dark grey body instead.
 4. Otherwise, grey.
 
+Names are read in every language Bin Day has
+[words for](development.md#bin-words), so far only English.
+
 So a bin's lid is its body colour unless something says otherwise. Some
 names, and how they come out:
 

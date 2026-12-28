@@ -71,6 +71,33 @@ def test_sm_day_labels_are_never_cut_short(tab, bins, streams, w, h):
         assert label.evaluate("el => el.scrollWidth <= el.clientWidth"), label.inner_text()
 
 
+# Names with letters that hang below the line, as "days" has.
+HANGING = [
+    bin_("Gypsy", "2026-10-07"),
+    bin_("Jpg", "2026-10-12"),
+    bin_("Egg", "2026-10-13"),
+]
+# Lets every label that can be cut short with "…" draw above and below its box.
+UNCUT = """el => {
+  const labels = [...el.querySelectorAll("*")].filter(
+    (e) => getComputedStyle(e).textOverflow === "ellipsis");
+  for (const label of labels) label.style.overflow = "clip visible";
+  return labels.map((label) => label.textContent);
+}"""
+
+
+@pytest.mark.parametrize("style", ["standard", "elegant"])
+@pytest.mark.parametrize("w, h", [(380, 240), (230, 160), (640, 400), (1200, 800)])
+def test_letters_that_hang_below_the_line_are_drawn_whole(tab, bins, w, h, style):
+    bins(HANGING)
+    show(tab, w, h, style=style)
+    cell = tab.locator(".cell").first
+    drawn = cell.screenshot()
+    labels = tab.locator(".bin-day").evaluate(UNCUT)
+    assert any(re.search("[gjpqy]", label) for label in labels)
+    assert cell.screenshot() == drawn
+
+
 MONO = re.compile(r"\bmono\b")
 
 

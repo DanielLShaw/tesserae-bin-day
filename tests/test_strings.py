@@ -1,5 +1,6 @@
-"""Translations: strings/*.json in each plugin, how Bin Day Core picks a
-language, and that none of its page's words are left out of the strings file."""
+"""Translations: strings/*.json in each plugin, the bin words each language
+needs beside them, how Bin Day Core picks a language, and that none of its
+page's words are left out of the strings file."""
 
 import json
 import re
@@ -9,6 +10,8 @@ from html.parser import HTMLParser
 import pytest
 
 from bin_day_core.bin_logic import load_strings, translator
+from bin_day_core.bin_logic.palette import SCREEN_PALETTE
+from bin_day_core.bin_logic.resolve import BIN_WORDS, MATERIAL_STYLES
 from conftest import PLUGIN_FOLDERS, REPO
 
 INDEX = "/plugins/bin_day_core/"
@@ -41,6 +44,24 @@ class TestFiles:
         manifest = read(REPO / "bin_day" / "plugin.json")
         shipped = {path.stem for path in (REPO / "bin_day" / "strings").glob("*.json")}
         assert set(manifest["locales"]) == shipped
+
+
+class TestBinWords:
+    def test_every_language_shipped_has_its_bin_words(self):
+        shipped = {path.stem for path in FILES}
+        missing = {tag for tag in shipped if not {tag, tag.split("-")[0]} & BIN_WORDS.keys()}
+        assert not missing, "add bin_day_core/bin_words/<tag>.json"
+
+    @pytest.mark.parametrize("tag", BIN_WORDS)
+    def test_a_language_names_every_material_and_colour(self, tag):
+        words = BIN_WORDS[tag]
+        assert words.keys() == {"materials", "colours", "lid", "joined_endings"}
+        assert words["materials"].keys() == MATERIAL_STYLES.keys()
+        assert words["colours"].keys() == SCREEN_PALETTE.keys()
+        lists = [*words["materials"].values(), *words["colours"].values(), words["lid"]]
+        assert all(lists)
+        for word in [word for words_ in lists for word in words_] + words["joined_endings"]:
+            assert word == word.strip().lower() != ""
 
 
 class TestTranslator:

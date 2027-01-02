@@ -264,7 +264,7 @@ def test_a_bin_not_in_the_calendar_has_a_triangle_that_explains_it(tab, core, tw
     assert not help_text.is_visible()
     button.click()
     assert help_text.is_visible()
-    assert "these settings do nothing for now" in help_text.inner_text()
+    assert "your choices here aren't being used" in help_text.inner_text()
     scroll = tab.locator(".bd-scroll:visible")
     assert help_text.bounding_box()["y"] >= scroll.bounding_box()["y"]
     assert off_screen(tab, [help_text]) == []

@@ -80,11 +80,11 @@
   color: var(--t-fg);
 }
 
-.bd-renamed :is(p, ol) {
+.bd-renamed :is(p, ol, ul) {
   margin: 0;
 }
 
-.bd-renamed ol {
+.bd-renamed :is(ol, ul) {
   padding-left: 1.6em;
 }
 

@@ -104,7 +104,13 @@
 {% macro renamed_note(names) -%}
 <div class="bd-renamed" role="note">
   <p><i class="ph ph-warning-circle" aria-hidden="true"></i> <strong>{{ t('renamed_heading') }}</strong></p>
-  <p>{{ t('renamed_names', names=names | join(', ')) }}</p>
+  <p>{{ t('renamed_why') }}</p>
+  <p>{{ t('renamed_missing') }}</p>
+  <ul>
+    {%- for name in names %}
+    <li>{{ name }}</li>
+    {%- endfor %}
+  </ul>
   <ol>
     <li>{{ t('renamed_step_find') }}</li>
     <li>{{ t('renamed_step_set') }}</li>

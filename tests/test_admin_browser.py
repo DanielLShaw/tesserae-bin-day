@@ -242,7 +242,7 @@ def test_the_steps_for_renamed_bins_show_only_with_their_calendar(tab, core, two
     choose(tab, COTTAGE)
     shown_titles(tab, 1)
     assert steps.is_visible()
-    assert "Not in this calendar: Brown bin." in steps.inner_text()
+    assert steps.locator("ul li").all_inner_texts() == ["Brown bin"]
     choose(tab, LIVERPOOL)
     assert not steps.is_visible()
 

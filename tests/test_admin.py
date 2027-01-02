@@ -397,7 +397,8 @@ class TestCalendarBins:
         stored(source="calendar", calendar=LIVERPOOL, mappings={LIVERPOOL: saved})
         html = unescape(page(client))
         assert "Have your bins been renamed?" in html
-        assert "Not in this calendar: General Waste, Bulky." in html
+        steps = html.split('class="bd-renamed"', 1)[1].split("</ul>")[0]
+        assert re.findall(r"<li>(.*?)</li>", steps) == ["General Waste", "Bulky"]
 
     @pytest.mark.parametrize("name", ["Green", "green", "Refuse"])
     def test_saved_bins_all_in_the_calendar_bring_up_no_steps(

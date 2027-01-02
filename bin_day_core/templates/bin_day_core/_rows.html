@@ -110,7 +110,7 @@
 </li>
 {%- endmacro %}
 
-{# What to do about saved bins the calendar no longer has: ``names``. Waste
+{# What to do about saved bins that look renamed: ``names``. Waste
    Collection Schedule 3 renamed most bins, which leaves their settings behind. #}
 {% macro renamed_note(names) -%}
 <div class="bd-renamed" role="note">
@@ -123,7 +123,6 @@
     {%- endfor %}
   </ul>
   <ol>
-    <li>{{ t('renamed_step_find') }}</li>
     <li>{{ t('renamed_step_set') }}</li>
     <li>{{ t('renamed_step_remove') }}</li>
     <li>{{ t('renamed_step_save') }}</li>
@@ -137,7 +136,7 @@
 {% macro calendar_rows(list, hidden) -%}
 <div class="bd-calendar-rows" data-calendar-rows="{{ list.calendar }}"{% if hidden %} hidden{% endif %}>
   <input type="hidden" name="mappings_for" value="{{ list.calendar }}">
-  {%- if list.unused %}
+  {%- if list.renamed %}
   {{ renamed_note(list.unused) }}
   {%- endif %}
   <div class="bd-head bd-mapping" aria-hidden="true">

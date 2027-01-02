@@ -313,12 +313,16 @@ def _mapping_views(mappings, titles, t, unused=()):
 
 def _row_list(calendar, mappings, titles, t):
     """What _rows.html's calendar_rows shows for one calendar. ``unused`` names
-    the saved bins it no longer has; with no titles to go by, none."""
+    the saved bins it doesn't have; with no titles to go by, none. They look
+    ``renamed`` if it also has a name never saved: a save keeps a row for every
+    bin in the calendar, so one only out of season leaves no new name."""
     unused = logic.unused_names(mappings, titles) if titles else []
+    saved = {m["match"].casefold() for m in mappings}
     return {
         "calendar": calendar,
         "rows": _mapping_views(mappings, titles, t, unused),
         "unused": unused,
+        "renamed": bool(unused) and any(title.casefold() not in saved for title in titles),
         "start": 0,
     }
 

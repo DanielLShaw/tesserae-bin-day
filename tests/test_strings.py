@@ -209,11 +209,12 @@ class TestPage:
                     **core.DEFAULT_CONFIG,
                     "source": "calendar",
                     "calendar": "calendar.bins",
-                    "mappings": {"calendar.bins": [{**saved, "hide": False}]},
+                    "mappings": {"calendar.bins": [{**saved, "hide": True}]},
                 }
             )
         html = client.get(INDEX).get_data(as_text=True)
         assert 'value="Garden"' in html
+        assert "⟦renamed_step_find⟧" in html
         assert self.left_in_english(html, "Refuse", "Bins (calendar.bins)") == set()
 
     def test_home_assistant_being_unreachable_is_translated(self, client, ha_connected):

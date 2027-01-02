@@ -17,7 +17,7 @@ from .config import parse_admin_form
 from .days import collection_days, next_change_at, parse_cutoff
 from .palette import colour_hex, display_stream, icon_ink, mono_fill
 from .payload import build_payload, fixed_rule_payload
-from .resolve import is_hidden, resolve_stream
+from .resolve import is_hidden, resolve_stream, unused_names
 from .schedule import fixed_rule_events, occurrences
 from .text import load_strings, translator
 
@@ -43,4 +43,5 @@ __all__ = [
     "parse_cutoff",
     "resolve_stream",
     "translator",
+    "unused_names",
 ]

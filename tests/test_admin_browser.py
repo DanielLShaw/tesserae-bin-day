@@ -232,6 +232,21 @@ def test_a_calendars_saved_settings_come_with_its_bins(tab, core, two_calendars)
     assert body.input_value() == "purple"
 
 
+def test_the_steps_for_renamed_bins_show_only_with_their_calendar(tab, core, two_calendars):
+    old = {"match": "Brown bin", "label": "", "icon": "leaf", "body_colour": "", "lid_colour": ""}
+    core.save(source="calendar", calendar=LIVERPOOL, mappings={COTTAGE: [{**old, "hide": False}]})
+    open_admin(tab)
+    steps = tab.locator(".bd-renamed")
+    shown_titles(tab, 2)
+    assert steps.count() == 0
+    choose(tab, COTTAGE)
+    shown_titles(tab, 1)
+    assert steps.is_visible()
+    assert "Not in this calendar: Brown bin." in steps.inner_text()
+    choose(tab, LIVERPOOL)
+    assert not steps.is_visible()
+
+
 def test_edits_survive_switching_and_every_calendar_shown_is_saved(tab, core, two_calendars):
     core.save(source="calendar", calendar=LIVERPOOL)
     open_admin(tab)

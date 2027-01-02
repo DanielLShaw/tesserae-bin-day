@@ -5,7 +5,7 @@ Colours are palette names here; hex conversion is a separate step.
 
 import pytest
 
-from bin_day_core.bin_logic import is_hidden, resolve, resolve_stream
+from bin_day_core.bin_logic import is_hidden, resolve, resolve_stream, unused_names
 
 REFUSE = ("refuse", "trash", "black")
 RECYCLING = ("recycling", "recycle", "blue")
@@ -187,6 +187,20 @@ class TestWasteCollectionSchedule3:
     )
     def test_a_standard_name_with_no_material_of_ours_is_a_plain_grey_bin(self, title):
         assert resolve_stream(title) == stream(title, "other", None, "grey")
+
+
+def test_unused_names_are_the_mappings_no_title_is_or_contains():
+    names = ("Refuse", "garden", "general_waste", "Paper (blue)", " ")
+    mappings = [{"match": name, "hide": True} for name in names]
+    titles = ["General Waste", "Garden Waste", "Paper (blue)"]
+    assert unused_names(mappings, titles) == ["Refuse"]
+
+
+@pytest.mark.parametrize("field", ["label", "icon", "body_colour", "lid_colour"])
+def test_unused_names_leaves_out_a_mapping_with_nothing_set(field):
+    blank = {"match": "Refuse", "label": "", "icon": "", "body_colour": "", "lid_colour": ""}
+    assert unused_names([{**blank, "hide": False}], ["Glass"]) == []
+    assert unused_names([{**blank, field: "blue", "hide": False}], ["Glass"]) == ["Refuse"]
 
 
 class TestUserMappings:

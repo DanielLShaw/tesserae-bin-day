@@ -183,27 +183,6 @@ Schedule up in Home Assistant's UI. Aliases rename the bins everywhere in
 Home Assistant. To change only how the widget shows them, use Bin Day Core
 instead.
 
-### Updating to Waste Collection Schedule 3
-
-Waste Collection Schedule 3.0 gives most bins a standard name in Home
-Assistant's language, in place of the council's own. Liverpool's "Refuse"
-becomes "General Waste", and Stockport's "Blue bin" becomes "Paper &
-Cardboard". Your calendar stays chosen and its dates still load, but
-anything you set in Bin Day Core for an old name no longer applies, so **a bin
-you had hidden can come back** and a bin you had coloured goes back to
-Automatic. Bins you gave an `alias` keep it.
-
-After updating, do one of these:
-
-- Open Bin Day Core, set up the new names listed there, and save. The old names
-  are listed below them, to copy from and then remove.
-- Or give each bin its old name as its `alias` in Waste Collection Schedule, and
-  leave Bin Day Core as it is.
-
-Two bins that now share a name, such as two sizes of refuse bin, show as one
-when they're collected on the same day. Give them different aliases to tell
-them apart.
-
 ## Example: Liverpool
 
 Waste Collection Schedule 3 calls Liverpool's bins **General Waste**,

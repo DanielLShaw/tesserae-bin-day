@@ -310,6 +310,17 @@ def _mapping_views(mappings, titles, t):
     return rows
 
 
+def _row_list(calendar, mappings, titles, t):
+    """What _rows.html's calendar_rows shows for one calendar. ``unused`` names
+    the saved bins it no longer has; with no titles to go by, none."""
+    return {
+        "calendar": calendar,
+        "rows": _mapping_views(mappings, titles, t),
+        "unused": logic.unused_names(mappings, titles) if titles else [],
+        "start": 0,
+    }
+
+
 def _titles_status(titles, error, t):
     """The line shown above a calendar's rows."""
     if error:
@@ -328,11 +339,10 @@ def _mapping_lists(config, ha_problem, posted, t):
         if config["source"] == "calendar" and not ha_problem:
             titles, error = discover_titles(calendar, t)
             status = _titles_status(titles, error, t)
-        rows = _mapping_views(config["mappings"].get(calendar, []), titles, t)
-        lists.append({"calendar": calendar, "rows": rows})
+        lists.append(_row_list(calendar, config["mappings"].get(calendar, []), titles, t))
     for other, mappings in config["mappings"].items() if posted else ():
         if other != calendar:
-            lists.append({"calendar": other, "rows": _mapping_views(mappings, [], t)})
+            lists.append(_row_list(other, mappings, [], t))
     start = 0
     for row_list in lists:
         row_list["start"], start = start, start + len(row_list["rows"])
@@ -393,11 +403,7 @@ def blueprint():
         t = _translator()
         calendar = request.args.get("calendar", "")
         titles, error = discover_titles(calendar, t)
-        row_list = {
-            "calendar": calendar,
-            "rows": _mapping_views(load_config()["mappings"].get(calendar, []), titles, t),
-            "start": 0,
-        }
+        row_list = _row_list(calendar, load_config()["mappings"].get(calendar, []), titles, t)
         html = render_template("bin_day_core/calendar_rows.html", list=row_list, **_row_context(t))
         return jsonify({"html": html.strip(), "status": _titles_status(titles, error, t)})
 

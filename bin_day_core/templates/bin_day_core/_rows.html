@@ -99,15 +99,36 @@
 </li>
 {%- endmacro %}
 
-{# One calendar's rows, numbered from ``start`` so names never clash with
+{# What to do about saved bins the calendar no longer has: ``names``. Waste
+   Collection Schedule 3 renamed most bins, which leaves their settings behind. #}
+{% macro renamed_note(names) -%}
+<div class="bd-renamed" role="note">
+  <p><i class="ph ph-warning-circle" aria-hidden="true"></i> <strong>{{ t('renamed_heading') }}</strong></p>
+  <p>{{ t('renamed_names', names=names | join(', ')) }}</p>
+  <ol>
+    <li>{{ t('renamed_step_find') }}</li>
+    <li>{{ t('renamed_step_set') }}</li>
+    <li>{{ t('renamed_step_remove') }}</li>
+    <li>{{ t('renamed_step_save') }}</li>
+  </ol>
+</div>
+{%- endmacro %}
+
+{# One calendar's rows, numbered from ``list.start`` so names never clash with
    another calendar's. ``mappings_for`` tells the save which calendars the page
    showed, so one with every row removed is saved empty. #}
-{% macro calendar_rows(calendar, rows, start, hidden) -%}
-<div class="bd-calendar-rows" data-calendar-rows="{{ calendar }}"{% if hidden %} hidden{% endif %}>
-  <input type="hidden" name="mappings_for" value="{{ calendar }}">
+{% macro calendar_rows(list, hidden) -%}
+<div class="bd-calendar-rows" data-calendar-rows="{{ list.calendar }}"{% if hidden %} hidden{% endif %}>
+  <input type="hidden" name="mappings_for" value="{{ list.calendar }}">
+  {%- if list.unused %}
+  {{ renamed_note(list.unused) }}
+  {%- endif %}
+  <div class="bd-head bd-mapping" aria-hidden="true">
+    <span>{{ t('bin_name') }}</span><span>{{ t('show_as') }}</span><span>{{ t('icon') }}</span><span>{{ t('body_colour') }}</span><span>{{ t('lid_colour') }}</span><span></span>
+  </div>
   <ul class="bd-list" data-rows="mappings">
-    {%- for row in rows %}
-    {{ mapping_row('mappings-' ~ (start + loop.index0), row, calendar) }}
+    {%- for row in list.rows %}
+    {{ mapping_row('mappings-' ~ (list.start + loop.index0), row, list.calendar) }}
     {%- endfor %}
   </ul>
 </div>

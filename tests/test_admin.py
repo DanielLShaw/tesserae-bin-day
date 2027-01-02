@@ -385,6 +385,36 @@ class TestCalendarBins:
         html = page(client)
         assert re.search(r'<input type="text"[^>]*name="mappings-\d+-match" value="Bulky"', html)
 
+    def test_saved_bins_the_calendar_no_longer_has_bring_up_the_steps(
+        self, client, stored, liverpool
+    ):
+        saved = [
+            mapping("Green", icon="leaf"),
+            mapping("General Waste", hide=True),
+            mapping("Bulky", icon="trash"),
+            mapping("Never set up"),
+        ]
+        stored(source="calendar", calendar=LIVERPOOL, mappings={LIVERPOOL: saved})
+        html = unescape(page(client))
+        assert "Have your bins been renamed?" in html
+        assert "Not in this calendar: General Waste, Bulky." in html
+
+    @pytest.mark.parametrize("name", ["Green", "green", "Refuse"])
+    def test_saved_bins_all_in_the_calendar_bring_up_no_steps(
+        self, client, stored, liverpool, name
+    ):
+        stored(
+            source="calendar", calendar=LIVERPOOL, mappings={LIVERPOOL: [mapping(name, hide=True)]}
+        )
+        assert "bd-renamed" not in page(client)
+
+    def test_a_calendar_with_nothing_due_brings_up_no_steps(self, client, stored, liverpool):
+        liverpool.add_calendar(COTTAGE, "Cottage", [])
+        stored(
+            source="calendar", calendar=COTTAGE, mappings={COTTAGE: [mapping("Green", hide=True)]}
+        )
+        assert "bd-renamed" not in page(client)
+
     def test_another_calendars_mappings_are_not_shown(self, client, stored, liverpool):
         stored(source="calendar", calendar=LIVERPOOL, mappings={COTTAGE: [mapping("Bulky")]})
         html = page(client)

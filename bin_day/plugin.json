@@ -2,7 +2,7 @@
   "tesserae_compat": "1.x",
   "tesserae_min": "0.513.0",
   "name": "Bin Day",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "kind": "widget",
   "description": "Which bins are collected in the next 7 days and how many days until each collection, from a Home Assistant calendar (such as Waste Collection Schedule's) or a schedule you enter. Set your bins up in Bin Day Core.",
   "icon": "ph-trash",

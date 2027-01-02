@@ -154,6 +154,41 @@ class TestCouncilExamples:
         assert resolve_stream(title) == stream(title, "other", None, colour)
 
 
+class TestWasteCollectionSchedule3:
+    """The standard names Waste Collection Schedule 3 gives most bins."""
+
+    @pytest.mark.parametrize(
+        ("title", "expected"),
+        [
+            ("General Waste", REFUSE),
+            ("Recycling", RECYCLING),
+            ("Organic Waste", GARDEN),
+            ("Paper & Cardboard", PAPER),
+            ("Glass", GLASS),
+            ("Food Waste", FOOD),
+            ("Garden Waste", GARDEN),
+            ("Food and beverage cartons", RECYCLING),
+            ("Restafval", REFUSE),
+            ("GFT-afval", GARDEN),
+            ("Papier en karton", PAPER),
+            ("Glas", GLASS),
+            ("Etensresten", FOOD),
+            ("Tuinafval", GARDEN),
+            ("Drank- en voedselkartons", RECYCLING),
+        ],
+    )
+    def test_a_standard_name_gets_its_icon_and_colour(self, title, expected):
+        id_, icon, colour = expected
+        assert resolve_stream(title) == stream(title, id_, icon, colour)
+
+    @pytest.mark.parametrize(
+        "title",
+        ["Bulky Waste", "Hazardous Waste", "Electronic Waste", "Textiles", "Metal", "Plastic"],
+    )
+    def test_a_standard_name_with_no_material_of_ours_is_a_plain_grey_bin(self, title):
+        assert resolve_stream(title) == stream(title, "other", None, "grey")
+
+
 class TestUserMappings:
     def test_mapping_label_renames_but_icon_still_comes_from_the_title(self):
         mappings = [{"match": "Refuse", "label": "General waste"}]

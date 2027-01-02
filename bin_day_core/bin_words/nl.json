@@ -1,7 +1,7 @@
 {
   "materials": {
     "refuse": ["rest", "restwagen", "sortibak", "huisvuil", "huis afval", "huishoudelijk afval", "vuilnis", "niet recyclebaar", "niet recyclebare"],
-    "recycling": ["recycling", "recyclebaar", "recyclebare", "pmd", "pbd", "plastic afval", "plasticbak", "plastic verpakkingen", "verpakkingen", "kunststof", "blik", "drinkpak", "drinkpakken", "drankkartons"],
+    "recycling": ["recycling", "recyclebaar", "recyclebare", "pmd", "pbd", "plastic afval", "plasticbak", "plastic verpakkingen", "verpakkingen", "kunststof", "blik", "drinkpak", "drinkpakken", "drankkartons", "voedselkartons"],
     "garden": ["gft", "gfte", "tuin afval", "groen afval", "snoei afval", "snoeihout", "takken"],
     "food": ["etensresten", "voedselresten", "voedsel afval", "keuken afval", "keukenemmer"],
     "glass": ["glas", "flessen", "potten"],

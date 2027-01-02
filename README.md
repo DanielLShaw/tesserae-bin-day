@@ -161,8 +161,9 @@ source's main calendar rather than one made with `use_dedicated_calendar`.
 **Tip: name your bins in Waste Collection Schedule.** Its `alias` option
 renames a waste type, and the new name is what its calendar events are
 called, so it's also what Bin Day reads. A name that says what goes in the
-bin, and its colour, needs no setting up in Bin Day Core. For Liverpool, whose
-bins are called Refuse, Recycling and Green:
+bin, and its colour, needs no setting up in Bin Day Core. Its `type` can be
+your council's own name for the bin, in every version. For Liverpool, whose
+council calls its bins Refuse, Recycling and Green:
 
 ```yaml
 waste_collection_schedule:
@@ -182,21 +183,39 @@ Schedule up in Home Assistant's UI. Aliases rename the bins everywhere in
 Home Assistant. To change only how the widget shows them, use Bin Day Core
 instead.
 
+### Updating to Waste Collection Schedule 3
+
+Waste Collection Schedule 3.0 gives most bins a standard name in Home
+Assistant's language, in place of the council's own. Liverpool's "Refuse"
+becomes "General Waste", and Stockport's "Blue bin" becomes "Paper &
+Cardboard". Your calendar stays chosen and its dates still load, but
+anything you set in Bin Day Core for an old name no longer applies, so **a bin
+you had hidden can come back** and a bin you had coloured goes back to
+Automatic. Bins you gave an `alias` keep it.
+
+After updating, do one of these:
+
+- Open Bin Day Core, set up the new names listed there, and save. The old names
+  are listed below them, to copy from and then remove.
+- Or give each bin its old name as its `alias` in Waste Collection Schedule, and
+  leave Bin Day Core as it is.
+
+Two bins that now share a name, such as two sizes of refuse bin, show as one
+when they're collected on the same day. Give them different aliases to tell
+them apart.
+
 ## Example: Liverpool
 
-Waste Collection Schedule calls Liverpool's bins **Refuse**, **Recycling**
-and **Green**. On its own, Bin Day reads these as a black refuse bin, a blue
-recycling bin, and a green bin with no icon, since "Green" is only a colour.
-Liverpool's refuse bins are purple, so in Bin Day Core:
+Waste Collection Schedule 3 calls Liverpool's bins **General Waste**,
+**Recycling** and **Garden Waste**. On its own, Bin Day reads these as a black
+refuse bin, a blue recycling bin and a green garden bin. Liverpool's refuse
+bins are purple, so in Bin Day Core, set the bin colour of **General Waste** to
+Purple. If you don't have a garden waste bin, hide **Garden Waste** with the
+eye button.
 
-| Bin name | Icon | Bin colour |
-| --- | --- | --- |
-| Refuse | Automatic | Purple |
-| Recycling | Automatic | Automatic |
-| Green | Garden | Automatic |
-
-That gives the bins in the pictures above. If you don't have a garden waste
-bin, hide **Green** with the eye button.
+Before version 3, the same bins are called **Refuse**, **Recycling** and
+**Green**, as in the pictures above. Set **Refuse** to Purple, and give
+**Green** the Garden icon, since "Green" is only a colour.
 
 ## Messages
 

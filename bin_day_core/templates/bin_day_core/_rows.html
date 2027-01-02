@@ -81,6 +81,17 @@
 </li>
 {%- endmacro %}
 
+{# The triangle beside a name the calendar doesn't have. The markup is that of
+   Tesserae's info_pop, whose script opens it on a click or tap. #}
+{% macro unused_mark() -%}
+<span class="info-pop-wrap bd-unused">
+  <button type="button" class="info-pop" title="{{ t('unused_help') }}" aria-label="{{ t('unused') }}" aria-expanded="false">
+    <i class="ph ph-warning" aria-hidden="true"></i>
+  </button>
+  <span class="info-pop-content" role="tooltip" hidden>{{ t('unused_help') }}</span>
+</span>
+{%- endmacro %}
+
 {# A row of title mappings for one calendar: ``calendar`` is posted with it. #}
 {% macro mapping_row(prefix, row, calendar) -%}
 <li class="bd-row bd-mapping{% if row.hide %} is-disabled{% endif %}" data-row>
@@ -91,7 +102,7 @@
     <span data-title-text>{{ row.match }}</span>
   </div>
   {%- else %}
-  <div class="field bd-name"><input type="text" name="{{ prefix }}-match" value="{{ row.match }}" placeholder="{{ t('name_contains_hint') }}" aria-label="{{ t('name_contains') }}"></div>
+  <div class="field bd-name{% if row.unused %} bd-name-marked{% endif %}">{% if row.unused %}{{ unused_mark() }}{% endif %}<input type="text" name="{{ prefix }}-match" value="{{ row.match }}" placeholder="{{ t('name_contains_hint') }}" aria-label="{{ t('name_contains') }}"></div>
   {%- endif %}
   <div class="field">{{ cell_label(t('show_as')) }}<input type="text" name="{{ prefix }}-label" value="{{ row.label }}" placeholder="{{ t('show_as_unchanged') }}" aria-label="{{ t('show_as') }}"></div>
   {{ style_cells(prefix, row) }}
@@ -103,7 +114,7 @@
    Collection Schedule 3 renamed most bins, which leaves their settings behind. #}
 {% macro renamed_note(names) -%}
 <div class="bd-renamed" role="note">
-  <p><i class="ph ph-warning-circle" aria-hidden="true"></i> <strong>{{ t('renamed_heading') }}</strong></p>
+  <p><i class="ph ph-warning" aria-hidden="true"></i> <strong>{{ t('renamed_heading') }}</strong></p>
   <p>{{ t('renamed_why') }}</p>
   <p>{{ t('renamed_missing') }}</p>
   <ul>

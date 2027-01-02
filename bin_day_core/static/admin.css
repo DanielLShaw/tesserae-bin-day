@@ -153,7 +153,8 @@
 }
 
 /* A hidden bin fades, but its eye button stays clear to turn it back on. */
-.bd-row.is-disabled > :not(.bd-actions) {
+.bd-row.is-disabled > :not(.bd-actions, .bd-name-marked),
+.bd-row.is-disabled > .bd-name-marked > input {
   opacity: 0.45;
 }
 
@@ -241,6 +242,33 @@
 
 .bd-icon-spacer {
   width: 30px;
+}
+
+/* A name the calendar doesn't have: a warning triangle before its box. Its
+   popover opens upwards, as .bd-scroll would clip it under the last row. */
+.bd-row .bd-name-marked {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bd-name-marked input {
+  flex: 1;
+  min-width: 0;
+}
+
+.bd-unused .info-pop,
+.bd-unused .info-pop:hover {
+  color: var(--t-warn);
+}
+
+.bd-unused .info-pop .ph {
+  font-size: 18px;
+}
+
+.bd-unused .info-pop-content {
+  top: auto;
+  bottom: calc(100% + 6px);
 }
 
 /* ---- a snug table --------------------------------------------------------- */

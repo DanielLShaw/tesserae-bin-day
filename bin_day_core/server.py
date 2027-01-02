@@ -297,26 +297,28 @@ def discover_titles(entity_id, t):
     return logic.distinct_titles(events), None
 
 
-def _mapping_views(mappings, titles, t):
+def _mapping_views(mappings, titles, t, unused=()):
     """A row per title in the calendar, carrying its saved mapping, then the
-    saved mappings for other names as editable rows."""
+    saved mappings for other names as editable rows, marked if ``unused``
+    names them."""
     saved = {m["match"].casefold(): m for m in mappings}
     blank = dict.fromkeys(("label", *_STYLE_NAMES), "")
     rows = []
     for title in titles:
         row = saved.pop(title.casefold(), None) or {**blank, "hide": False}
         rows.append(_row_view({**row, "match": title}, t, title, discovered=True))
-    rows += [_row_view(m, t, discovered=False) for m in saved.values()]
+    rows += [_row_view(m, t, discovered=False, unused=m["match"] in unused) for m in saved.values()]
     return rows
 
 
 def _row_list(calendar, mappings, titles, t):
     """What _rows.html's calendar_rows shows for one calendar. ``unused`` names
     the saved bins it no longer has; with no titles to go by, none."""
+    unused = logic.unused_names(mappings, titles) if titles else []
     return {
         "calendar": calendar,
-        "rows": _mapping_views(mappings, titles, t),
-        "unused": logic.unused_names(mappings, titles) if titles else [],
+        "rows": _mapping_views(mappings, titles, t, unused),
+        "unused": unused,
         "start": 0,
     }
 

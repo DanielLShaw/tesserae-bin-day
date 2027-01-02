@@ -399,6 +399,8 @@ class TestCalendarBins:
         assert "Have your bins been renamed?" in html
         steps = html.split('class="bd-renamed"', 1)[1].split("</ul>")[0]
         assert re.findall(r"<li>(.*?)</li>", steps) == ["General Waste", "Bulky"]
+        marked = re.findall(r'bd-unused.*?-match" value="(.*?)"', html, re.DOTALL)
+        assert marked == ["General Waste", "Bulky"]
 
     @pytest.mark.parametrize("name", ["Green", "green", "Refuse"])
     def test_saved_bins_all_in_the_calendar_bring_up_no_steps(

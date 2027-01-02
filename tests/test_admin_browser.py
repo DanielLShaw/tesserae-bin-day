@@ -247,6 +247,31 @@ def test_the_steps_for_renamed_bins_show_only_with_their_calendar(tab, core, two
     assert not steps.is_visible()
 
 
+@pytest.mark.parametrize("width", [1280, 390])
+def test_a_bin_not_in_the_calendar_has_a_triangle_that_explains_it(tab, core, two_calendars, width):
+    old = {"match": "Brown bin", "label": "", "icon": "leaf", "body_colour": "", "lid_colour": ""}
+    core.save(source="calendar", calendar=LIVERPOOL, mappings={LIVERPOOL: [{**old, "hide": False}]})
+    tab.set_viewport_size({"width": width, "height": 844})
+    open_admin(tab)
+    shown_titles(tab, 2)
+    mark = shown_list(tab).locator(".bd-unused")
+    assert mark.count() == 1
+    row = shown_list(tab).locator("[data-row]", has=tab.locator(".bd-unused"))
+    name = row.locator("input[name$=-match]")
+    assert name.input_value() == "Brown bin"
+    button, help_text = mark.locator("button"), mark.locator("[role=tooltip]")
+    assert button.bounding_box()["x"] < name.bounding_box()["x"]
+    assert not help_text.is_visible()
+    button.click()
+    assert help_text.is_visible()
+    assert "these settings do nothing" in help_text.inner_text()
+    scroll = tab.locator(".bd-scroll:visible")
+    assert help_text.bounding_box()["y"] >= scroll.bounding_box()["y"]
+    assert off_screen(tab, [help_text]) == []
+    tab.keyboard.press("Escape")
+    help_text.wait_for(state="hidden")  # Tesserae animates it shut
+
+
 def test_edits_survive_switching_and_every_calendar_shown_is_saved(tab, core, two_calendars):
     core.save(source="calendar", calendar=LIVERPOOL)
     open_admin(tab)

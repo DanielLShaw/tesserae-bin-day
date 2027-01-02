@@ -297,17 +297,34 @@ def discover_titles(entity_id, t):
     return logic.distinct_titles(events), None
 
 
-def _mapping_views(mappings, titles, t):
+def _mapping_views(mappings, titles, t, unused=()):
     """A row per title in the calendar, carrying its saved mapping, then the
-    saved mappings for other names as editable rows."""
+    saved mappings for other names as editable rows, marked if ``unused``
+    names them."""
     saved = {m["match"].casefold(): m for m in mappings}
     blank = dict.fromkeys(("label", *_STYLE_NAMES), "")
     rows = []
     for title in titles:
         row = saved.pop(title.casefold(), None) or {**blank, "hide": False}
         rows.append(_row_view({**row, "match": title}, t, title, discovered=True))
-    rows += [_row_view(m, t, discovered=False) for m in saved.values()]
+    rows += [_row_view(m, t, discovered=False, unused=m["match"] in unused) for m in saved.values()]
     return rows
+
+
+def _row_list(calendar, mappings, titles, t):
+    """What _rows.html's calendar_rows shows for one calendar. ``unused`` names
+    the saved bins it doesn't have; with no titles to go by, none. They look
+    ``renamed`` if it also has a name never saved: a save keeps a row for every
+    bin in the calendar, so one only out of season leaves no new name."""
+    unused = logic.unused_names(mappings, titles) if titles else []
+    saved = {m["match"].casefold() for m in mappings}
+    return {
+        "calendar": calendar,
+        "rows": _mapping_views(mappings, titles, t, unused),
+        "unused": unused,
+        "renamed": bool(unused) and any(title.casefold() not in saved for title in titles),
+        "start": 0,
+    }
 
 
 def _titles_status(titles, error, t):
@@ -328,11 +345,10 @@ def _mapping_lists(config, ha_problem, posted, t):
         if config["source"] == "calendar" and not ha_problem:
             titles, error = discover_titles(calendar, t)
             status = _titles_status(titles, error, t)
-        rows = _mapping_views(config["mappings"].get(calendar, []), titles, t)
-        lists.append({"calendar": calendar, "rows": rows})
+        lists.append(_row_list(calendar, config["mappings"].get(calendar, []), titles, t))
     for other, mappings in config["mappings"].items() if posted else ():
         if other != calendar:
-            lists.append({"calendar": other, "rows": _mapping_views(mappings, [], t)})
+            lists.append(_row_list(other, mappings, [], t))
     start = 0
     for row_list in lists:
         row_list["start"], start = start, start + len(row_list["rows"])
@@ -393,11 +409,7 @@ def blueprint():
         t = _translator()
         calendar = request.args.get("calendar", "")
         titles, error = discover_titles(calendar, t)
-        row_list = {
-            "calendar": calendar,
-            "rows": _mapping_views(load_config()["mappings"].get(calendar, []), titles, t),
-            "start": 0,
-        }
+        row_list = _row_list(calendar, load_config()["mappings"].get(calendar, []), titles, t)
         html = render_template("bin_day_core/calendar_rows.html", list=row_list, **_row_context(t))
         return jsonify({"html": html.strip(), "status": _titles_status(titles, error, t)})
 

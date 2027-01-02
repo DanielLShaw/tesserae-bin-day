@@ -75,12 +75,9 @@
       <p class="field-help">{{ t('calendar_bins_help') }}</p>
       <p class="field-help bd-note" data-titles-status aria-live="polite">{{ titles_status }}</p>
       <div class="bd-scroll">
-        <div class="bd-head bd-mapping" aria-hidden="true">
-          <span>{{ t('bin_name') }}</span><span>{{ t('show_as') }}</span><span>{{ t('icon') }}</span><span>{{ t('body_colour') }}</span><span>{{ t('lid_colour') }}</span><span></span>
-        </div>
         <div data-calendar-lists>
           {%- for list in mapping_lists %}
-          {{ calendar_rows(list.calendar, list.rows, list.start, list.calendar != bin_config.calendar) }}
+          {{ calendar_rows(list, list.calendar != bin_config.calendar) }}
           {%- endfor %}
         </div>
       </div>

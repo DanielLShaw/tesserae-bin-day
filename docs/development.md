@@ -173,8 +173,8 @@ Leave out a word that means something else in another language's bin names.
 from glass into recycling.
 
 With its words in place, translate the example names in `schedule_help` too, and
-check they come out as the sentence says. Liverpool's "Green" in
-`calendar_bins_help` is a real bin's name, so it stays as it is.
+check they come out as the sentence says. Translate "Green" in
+`calendar_bins_help` too: it stands for a name that is only a colour.
 
 `uv run pytest --no-cov tests/test_strings.py` checks the files.
 

@@ -385,6 +385,49 @@ class TestCalendarBins:
         html = page(client)
         assert re.search(r'<input type="text"[^>]*name="mappings-\d+-match" value="Bulky"', html)
 
+    def test_saved_bins_the_calendar_no_longer_has_bring_up_the_steps(
+        self, client, stored, liverpool
+    ):
+        saved = [
+            mapping("Green", icon="leaf"),
+            mapping("General Waste", hide=True),
+            mapping("Bulky", icon="trash"),
+            mapping("Never set up"),
+        ]
+        stored(source="calendar", calendar=LIVERPOOL, mappings={LIVERPOOL: saved})
+        html = unescape(page(client))
+        assert "Have your bins been renamed?" in html
+        steps = html.split('class="bd-renamed"', 1)[1].split("</ul>")[0]
+        assert re.findall(r"<li>(.*?)</li>", steps) == ["General Waste", "Bulky"]
+        marked = re.findall(r'bd-unused.*?-match" value="(.*?)"', html, re.DOTALL)
+        assert marked == ["General Waste", "Bulky"]
+
+    def test_a_bin_only_out_of_season_is_marked_but_brings_up_no_steps(
+        self, client, stored, liverpool
+    ):
+        in_calendar = [mapping("refuse"), mapping("Green"), mapping("Recycling")]
+        saved = [*in_calendar, mapping("Garden Waste", hide=True)]
+        stored(source="calendar", calendar=LIVERPOOL, mappings={LIVERPOOL: saved})
+        html = page(client)
+        assert "bd-renamed" not in html
+        assert re.findall(r'bd-unused.*?-match" value="(.*?)"', html, re.DOTALL) == ["Garden Waste"]
+
+    @pytest.mark.parametrize("name", ["Green", "green", "Refuse"])
+    def test_saved_bins_all_in_the_calendar_bring_up_no_steps(
+        self, client, stored, liverpool, name
+    ):
+        stored(
+            source="calendar", calendar=LIVERPOOL, mappings={LIVERPOOL: [mapping(name, hide=True)]}
+        )
+        assert "bd-renamed" not in page(client)
+
+    def test_a_calendar_with_nothing_due_brings_up_no_steps(self, client, stored, liverpool):
+        liverpool.add_calendar(COTTAGE, "Cottage", [])
+        stored(
+            source="calendar", calendar=COTTAGE, mappings={COTTAGE: [mapping("Green", hide=True)]}
+        )
+        assert "bd-renamed" not in page(client)
+
     def test_another_calendars_mappings_are_not_shown(self, client, stored, liverpool):
         stored(source="calendar", calendar=LIVERPOOL, mappings={COTTAGE: [mapping("Bulky")]})
         html = page(client)

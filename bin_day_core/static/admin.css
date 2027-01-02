@@ -68,6 +68,30 @@
   color: var(--t-warn);
 }
 
+/* Steps for saved bins the calendar no longer has. */
+.bd-renamed {
+  display: grid;
+  gap: var(--t-space-2);
+  margin-bottom: var(--t-space-3);
+  padding: var(--t-space-3) var(--t-space-4);
+  border: 1px solid var(--t-warn);
+  border-radius: var(--t-radius-md);
+  font-size: var(--t-size-sm);
+  color: var(--t-fg);
+}
+
+.bd-renamed :is(p, ol, ul) {
+  margin: 0;
+}
+
+.bd-renamed :is(ol, ul) {
+  padding-left: 1.6em;
+}
+
+.bd-renamed .ph {
+  color: var(--t-warn);
+}
+
 .bd-errors ul {
   margin: 0;
   padding-left: 1.2em;
@@ -129,7 +153,8 @@
 }
 
 /* A hidden bin fades, but its eye button stays clear to turn it back on. */
-.bd-row.is-disabled > :not(.bd-actions) {
+.bd-row.is-disabled > :not(.bd-actions, .bd-name-marked),
+.bd-row.is-disabled > .bd-name-marked > input {
   opacity: 0.45;
 }
 
@@ -217,6 +242,33 @@
 
 .bd-icon-spacer {
   width: 30px;
+}
+
+/* A name the calendar doesn't have: a warning triangle before its box. Its
+   popover opens upwards, as .bd-scroll would clip it under the last row. */
+.bd-row .bd-name-marked {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bd-name-marked input {
+  flex: 1;
+  min-width: 0;
+}
+
+.bd-unused .info-pop,
+.bd-unused .info-pop:hover {
+  color: var(--t-warn);
+}
+
+.bd-unused .info-pop .ph {
+  font-size: 18px;
+}
+
+.bd-unused .info-pop-content {
+  top: auto;
+  bottom: calc(100% + 6px);
 }
 
 /* ---- a snug table --------------------------------------------------------- */

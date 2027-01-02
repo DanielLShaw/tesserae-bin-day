@@ -5,7 +5,7 @@ Colours are palette names here; hex conversion is a separate step.
 
 import pytest
 
-from bin_day_core.bin_logic import is_hidden, resolve, resolve_stream
+from bin_day_core.bin_logic import is_hidden, resolve, resolve_stream, unused_names
 
 REFUSE = ("refuse", "trash", "black")
 RECYCLING = ("recycling", "recycle", "blue")
@@ -152,6 +152,55 @@ class TestCouncilExamples:
     )
     def test_stockport_colour_titles_get_body_colour_and_no_icon(self, title, colour):
         assert resolve_stream(title) == stream(title, "other", None, colour)
+
+
+class TestWasteCollectionSchedule3:
+    """The standard names Waste Collection Schedule 3 gives most bins."""
+
+    @pytest.mark.parametrize(
+        ("title", "expected"),
+        [
+            ("General Waste", REFUSE),
+            ("Recycling", RECYCLING),
+            ("Organic Waste", GARDEN),
+            ("Paper & Cardboard", PAPER),
+            ("Glass", GLASS),
+            ("Food Waste", FOOD),
+            ("Garden Waste", GARDEN),
+            ("Food and beverage cartons", RECYCLING),
+            ("Restafval", REFUSE),
+            ("GFT-afval", GARDEN),
+            ("Papier en karton", PAPER),
+            ("Glas", GLASS),
+            ("Etensresten", FOOD),
+            ("Tuinafval", GARDEN),
+            ("Drank- en voedselkartons", RECYCLING),
+        ],
+    )
+    def test_a_standard_name_gets_its_icon_and_colour(self, title, expected):
+        id_, icon, colour = expected
+        assert resolve_stream(title) == stream(title, id_, icon, colour)
+
+    @pytest.mark.parametrize(
+        "title",
+        ["Bulky Waste", "Hazardous Waste", "Electronic Waste", "Textiles", "Metal", "Plastic"],
+    )
+    def test_a_standard_name_with_no_material_of_ours_is_a_plain_grey_bin(self, title):
+        assert resolve_stream(title) == stream(title, "other", None, "grey")
+
+
+def test_unused_names_are_the_mappings_no_title_is_or_contains():
+    names = ("Refuse", "garden", "general_waste", "Paper (blue)", " ")
+    mappings = [{"match": name, "hide": True} for name in names]
+    titles = ["General Waste", "Garden Waste", "Paper (blue)"]
+    assert unused_names(mappings, titles) == ["Refuse"]
+
+
+@pytest.mark.parametrize("field", ["label", "icon", "body_colour", "lid_colour"])
+def test_unused_names_leaves_out_a_mapping_with_nothing_set(field):
+    blank = {"match": "Refuse", "label": "", "icon": "", "body_colour": "", "lid_colour": ""}
+    assert unused_names([{**blank, "hide": False}], ["Glass"]) == []
+    assert unused_names([{**blank, field: "blue", "hide": False}], ["Glass"]) == ["Refuse"]
 
 
 class TestUserMappings:

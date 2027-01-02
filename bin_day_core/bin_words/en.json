@@ -1,7 +1,7 @@
 {
   "materials": {
     "refuse": ["refuse", "general", "residual", "rubbish", "household waste", "non-recyclable", "landfill"],
-    "recycling": ["recycling", "recyclable", "mixed", "dry mixed"],
+    "recycling": ["recycling", "recyclable", "mixed", "dry mixed", "food and beverage cartons"],
     "garden": ["garden", "green waste", "pruning waste", "organic"],
     "food": ["food", "caddy"],
     "glass": ["glass", "bottles", "jars"],

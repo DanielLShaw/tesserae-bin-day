@@ -127,6 +127,11 @@ def _first_match(text, patterns):
     return min(_matches(text, patterns), key=lambda hit: hit[0], default=None)
 
 
+def _name_in(match, title):
+    """Whether ``title`` has a mapping's ``match`` in it as whole words."""
+    return bool(_whole_word(re.escape(_spaced(match))).search(_spaced(title)))
+
+
 def _find_mapping(title, mappings):
     """The user mapping for ``title``: an exact match, else the first whole-word
     "contains" match in list order. Matching ignores case."""
@@ -135,7 +140,7 @@ def _find_mapping(title, mappings):
         if clean_text(mapping["match"]).lower() == title.lower():
             return mapping
     for mapping in usable:
-        if _whole_word(re.escape(_spaced(clean_text(mapping["match"])))).search(_spaced(title)):
+        if _name_in(clean_text(mapping["match"]), title):
             return mapping
     return {}
 
@@ -201,3 +206,16 @@ def is_hidden(title, mappings):
     """True when the user mapping for ``title``, the one that would style it,
     has Hide ticked: that collection is left off the widget entirely."""
     return _find_mapping(title.strip(), mappings).get("hide") is True
+
+
+def unused_names(mappings, titles):
+    """The names in the user mappings that none of ``titles`` is or contains,
+    so their settings style nothing: a calendar's bins may have been renamed.
+    A mapping with nothing set is left out, as it has nothing to lose."""
+    settings = ("label", *OVERRIDE_FIELDS, "hide")
+    names = [clean_text(m.get("match")) for m in mappings if any(m.get(s) for s in settings)]
+    return [
+        name
+        for name in names
+        if name and not any(name.lower() == t.lower() or _name_in(name, t) for t in titles)
+    ]
